@@ -88,6 +88,9 @@ export type QuoteRequest = {
     storage?: boolean;
     pickupInstructions?: string;
     deliveryInstructions?: string;
+    specialInstructions?: string;
+    customerNotes?: string;
+    internalReference?: string;
     pickupContact?: { name: string; phone: string; role: string };
     deliveryContact?: { name: string; phone: string; role: string };
     documents?: DocumentItem[];

@@ -12,11 +12,22 @@ interface InstructionsTabProps {
 }
 
 export const InstructionsTab: React.FC<InstructionsTabProps> = ({ requestDetails }) => {
+    const customerNoteText = requestDetails.customerNotes || requestDetails.notes;
+
     return (
         <div className="p-3.5 sm:p-4 space-y-3.5 font-sans">
-            {/* Special Instructions List */}
+            {requestDetails.internalReference && (
+                <div className="flex items-center justify-between px-3 py-2 rounded-[3px] border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">Internal Reference</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">{requestDetails.internalReference}</span>
+                </div>
+            )}
+
+            {/* Special Instructions & Customer Comments */}
             <div className="space-y-2">
                 {[
+                    { label: 'Special Instructions', text: requestDetails.specialInstructions, color: 'border-l-[#ff4a1f] bg-slate-50/60 dark:bg-slate-800/40', labelColor: 'text-slate-700 dark:text-slate-300', icon: '📋' },
+                    { label: 'Customer Notes', text: customerNoteText, color: 'border-l-amber-500 bg-slate-50/60 dark:bg-slate-800/40', labelColor: 'text-slate-700 dark:text-slate-300', icon: '💬' },
                     { label: 'Pickup Instructions', text: requestDetails.pickupInstructions, color: 'border-l-blue-500 bg-slate-50/60 dark:bg-slate-800/40', labelColor: 'text-slate-700 dark:text-slate-300', icon: '📦' },
                     { label: 'Delivery Instructions', text: requestDetails.deliveryInstructions, color: 'border-l-emerald-500 bg-slate-50/60 dark:bg-slate-800/40', labelColor: 'text-slate-700 dark:text-slate-300', icon: '🚚' },
                 ].map((item, i) => (

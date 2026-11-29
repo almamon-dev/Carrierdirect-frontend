@@ -35,10 +35,10 @@ export const DashboardRecentActivity: React.FC<DashboardRecentActivityProps> = (
                                     </div>
                                     <div className="min-w-0">
                                         <p className="font-normal text-slate-800 dark:text-slate-200 text-xs truncate">{inv.email}</p>
-                                        <p className="text-[10.5px] text-slate-500 truncate">{inv.role?.name || inv.role || 'Staff'} • Sent recently</p>
+                                        <p className="text-[10.5px] text-slate-500 truncate">{inv.role?.name || inv.role || 'Staff'} • {inv.created_at || 'Sent recently'}</p>
                                     </div>
                                 </div>
-                                <span className="text-[10.5px] font-normal text-amber-600 dark:text-amber-400 shrink-0">
+                                <span className="text-[10.5px] font-normal capitalize text-amber-600 dark:text-amber-400 shrink-0">
                                     {inv.status || 'Pending'}
                                 </span>
                             </div>
@@ -69,10 +69,15 @@ export const DashboardRecentActivity: React.FC<DashboardRecentActivityProps> = (
                                         <Activity size={12} />
                                     </div>
                                     <p className="text-xs text-slate-600 dark:text-slate-400 min-w-0 truncate">
-                                        <span className="text-slate-800 dark:text-slate-200 font-normal">{log.user?.name || log.actor || 'User'}</span> {log.action || 'performed action'}
+                                        <span className="text-slate-800 dark:text-slate-200 font-normal">
+                                            {log.user_name || log.user?.name || log.actor || 'System'}
+                                        </span>{' '}
+                                        {log.description || log.action || 'performed action'}
                                     </p>
                                 </div>
-                                <span className="text-[10px] font-normal text-slate-400 shrink-0 ml-2">Just now</span>
+                                <span className="text-[10px] font-normal text-slate-400 shrink-0 ml-2 whitespace-nowrap">
+                                    {log.time_ago || log.created_at || 'Recently'}
+                                </span>
                             </div>
                         ))
                     )}

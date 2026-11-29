@@ -12,7 +12,13 @@ interface SpecsTabsProps {
 export const SpecsTabs: React.FC<SpecsTabsProps> = ({ requestDetails }) => {
     const [activeTab, setActiveTab] = useState<'specs' | 'services' | 'notes'>('specs');
     const dimensionsList = requestDetails.dimensions || [];
-    const filesCount = (requestDetails.documents?.length || 0) + (requestDetails.notes ? 1 : 0);
+    const notesCount = [
+        requestDetails.specialInstructions,
+        requestDetails.customerNotes || requestDetails.notes,
+        requestDetails.pickupInstructions,
+        requestDetails.deliveryInstructions,
+    ].filter((val) => Boolean(val && String(val).trim())).length;
+    const filesCount = (requestDetails.documents?.length || 0) + notesCount;
 
     return (
         <div

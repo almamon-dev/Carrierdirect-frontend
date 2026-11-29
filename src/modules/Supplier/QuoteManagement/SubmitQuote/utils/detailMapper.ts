@@ -145,7 +145,10 @@ export function mapSubmitQuoteDetail(raw: any, cleanId: string): { requestDetail
         deliveryDate: d.delivery_date || raw.delivery_date || "",
         weight: formattedWeight,
         volume: formattedVolume,
-        notes: d.additional_notes || raw.notes || "",
+        notes: d.customer_notes || d.additional_notes || raw.customer_notes || raw.additional_notes || raw.notes || "",
+        customerNotes: d.customer_notes || d.additional_notes || raw.customer_notes || raw.additional_notes || raw.notes || "",
+        specialInstructions: d.special_instructions || raw.special_instructions || "",
+        internalReference: d.internal_reference || raw.internal_reference || raw.original_order_reference || "",
         budget: d.budget ? (String(d.budget).includes("€") ? String(d.budget) : `€${d.budget}`) : (raw.budget ? (String(raw.budget).includes("€") ? String(raw.budget) : `€${raw.budget}`) : "Open / Flexible"),
         vehicleType: d.vehicle_type || d.vehicleType || raw.vehicle_type || raw.vehicleType || "—",
         loadType: resolvedLoadType,
@@ -173,7 +176,12 @@ export function mapSubmitQuoteDetail(raw: any, cleanId: string): { requestDetail
         documents: [
             ...(d.attachment_url ? [{ id: 1, name: "Attachment", size: "", type: "PDF", url: d.attachment_url }] : []),
             ...(d.packing_list_url ? [{ id: 2, name: "Packing List", size: "", type: "PDF", url: d.packing_list_url }] : []),
-            ...(d.invoice_url ? [{ id: 3, name: "Invoice", size: "", type: "PDF", url: d.invoice_url }] : []),
+            ...(d.invoice_url ? [{ id: 3, name: "Commercial Invoice", size: "", type: "PDF", url: d.invoice_url }] : []),
+            ...(Array.isArray(d.images_urls)
+                ? d.images_urls
+                      .filter(Boolean)
+                      .map((url: string, idx: number) => ({ id: 100 + idx, name: `Cargo Photo ${idx + 1}`, size: "", type: "IMAGE", url }))
+                : []),
         ],
         stackable: !!d.stackable,
         fragile: !!d.fragile,
@@ -190,8 +198,8 @@ export function mapSubmitQuoteDetail(raw: any, cleanId: string): { requestDetail
         assembly: !!d.assembly,
         insideDelivery: !!d.inside_delivery,
         storage: !!d.storage,
-        pickupInstructions: d.pickup_instructions || "",
-        deliveryInstructions: d.delivery_instructions || "",
+        pickupInstructions: d.pickup_instructions || raw.pickup_instructions || "",
+        deliveryInstructions: d.delivery_instructions || raw.delivery_instructions || "",
     } as unknown as QuoteRequest;
 
     return { requestDetails, apiData };

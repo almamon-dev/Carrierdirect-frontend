@@ -85,6 +85,8 @@ export const generateQuoteRequestPdfHtml = (requestDetails: QuoteRequest, printD
     </table>
     <hr />
     <h2>4. Special Instructions & Documents</h2>
+    <div class="field-row"><span class="field-label"><span>Special Instructions</span><span>:</span></span><span class="field-val">${requestDetails.specialInstructions || '<span class="blank-line-full"></span>'}</span></div>
+    <div class="field-row"><span class="field-label"><span>Customer Notes</span><span>:</span></span><span class="field-val">${requestDetails.customerNotes || requestDetails.notes || '<span class="blank-line-full"></span>'}</span></div>
     <div class="field-row"><span class="field-label"><span>Pickup Instructions</span><span>:</span></span><span class="field-val">${requestDetails.pickupInstructions || '<span class="blank-line-full"></span>'}</span></div>
     <div class="field-row"><span class="field-label"><span>Delivery Instructions</span><span>:</span></span><span class="field-val">${requestDetails.deliveryInstructions || '<span class="blank-line-full"></span>'}</span></div>
     <div class="field-row"><span class="field-label"><span>Attached Documents</span><span>:</span></span><span class="field-val">${(requestDetails.documents && requestDetails.documents.length > 0) ? requestDetails.documents.map(d => d.name).join(', ') : '<span class="blank-line-full"></span>'}</span></div>
