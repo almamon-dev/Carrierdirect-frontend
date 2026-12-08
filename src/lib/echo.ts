@@ -16,13 +16,8 @@ const getAuthToken = () => {
 };
 
 const getBaseApiUrl = () => {
-    let base = API_CONFIG.baseURL || '';
-    if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-        if (!base || base.includes('ngrok')) {
-            base = 'http://localhost:8000/api';
-        }
-    }
-    return base.replace(/\/+$/, '');
+    const base = import.meta.env.VITE_API_BASE_URL || API_CONFIG.baseURL || '';
+    return String(base).replace(/\/+$/, '');
 };
 
 export const echo = new Echo({

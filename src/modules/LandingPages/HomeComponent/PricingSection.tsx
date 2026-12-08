@@ -318,7 +318,7 @@ export default function PricingSection() {
                 tier.buttonText ||
                 (isTrial ? "Start Free Trial" : "Choose Plan");
 
-              const registerPath = `/web/register/${activeRole}`;
+              const registerPath = "/web/register";
 
               const MAX_COLLAPSED_FEATURES = 5;
               const tierKey = String(tier.id || tier.name || i);

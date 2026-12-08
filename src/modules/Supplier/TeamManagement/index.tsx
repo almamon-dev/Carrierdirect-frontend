@@ -39,9 +39,13 @@ export default function TeamManagement() {
     const [isRefreshing, setIsRefreshing] = useState(false);
 
     const handleTabChange = (tabId: TeamNavTab) => {
-        const search = searchParams.toString();
-        const query = search ? `?${search}` : '';
-        navigate(`/supplier/team/${tabId}${query}`);
+        if (tabId === 'members') {
+            const search = searchParams.toString();
+            const query = search ? `?${search}` : '';
+            navigate(`/supplier/team/${tabId}${query}`);
+            return;
+        }
+        navigate(`/supplier/team/${tabId}`);
     };
 
     const handleRefresh = () => {

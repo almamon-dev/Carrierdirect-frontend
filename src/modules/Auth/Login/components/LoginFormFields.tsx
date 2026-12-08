@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Input from '../../../../components/ui/input';
 import Button from '../../../../components/ui/button';
@@ -23,6 +23,8 @@ export const LoginFormFields: React.FC<LoginFormFieldsProps> = ({
 }) => {
     const [showPassword, setShowPassword] = useState(false);
 
+    const isEmailValid = Boolean(email.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !errors.email;
+
     return (
         <form onSubmit={onSubmit} className="space-y-4">
             <div>
@@ -43,6 +45,12 @@ export const LoginFormFields: React.FC<LoginFormFieldsProps> = ({
                         required
                     />
                 </div>
+                {isEmailValid && (
+                    <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="h-3 w-3 shrink-0" />
+                        <span>Valid email format</span>
+                    </p>
+                )}
             </div>
 
             <div>

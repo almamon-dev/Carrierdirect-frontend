@@ -51,16 +51,39 @@ export const useLoginForm = () => {
         }));
     }, [emailParam, passwordParam]);
 
+    const validateField = (field: string, value: string): string | undefined => {
+        if (field === 'email') {
+            if (!value.trim()) {
+                return 'Email Address is required';
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                return 'Please enter a valid email address';
+            }
+        }
+        if (field === 'password') {
+            if (!value) {
+                return 'Password is required';
+            }
+            if (value.length < 6) {
+                return 'Password must be at least 6 characters';
+            }
+        }
+        return undefined;
+    };
+
     const handleInputChange = (field: string, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
-        if (errors[field] || errors.general) {
-            setErrors((prev) => {
-                const e = { ...prev };
-                delete e[field];
-                delete e.general;
-                return e;
-            });
-        }
+        const liveError = validateField(field, value);
+        setErrors((prev) => {
+            const next = { ...prev };
+            delete next.general;
+            if (liveError) {
+                next[field] = liveError;
+            } else {
+                delete next[field];
+            }
+            return next;
+        });
     };
 
     const completeLoginRedirect = async (res: any) => {
@@ -153,6 +176,17 @@ export const useLoginForm = () => {
                 return;
             }
 
+            if ((res as any)?.requiresEmailOtp && (res as any)?.challengeToken) {
+                setIsLoading(false);
+                navigate(`/web/login/verify-otp?c=${encodeURIComponent((res as any).challengeToken)}`, {
+                    state: {
+                        maskedEmail: (res as any)?.maskedEmail || undefined,
+                        resendCooldown: (res as any)?.resendCooldown ?? 60,
+                    },
+                });
+                return;
+            }
+
             if ((res as any)?.requires_2fa || (res as any)?.user?.two_factor_enabled) {
                 setPendingLoginRes(res);
                 setIs2FAModalOpen(true);
@@ -170,9 +204,9 @@ export const useLoginForm = () => {
                 error.message;
 
             if (apiMsg && (apiMsg.includes('Invalid credentials') || apiMsg.includes('unauthenticated'))) {
-                setErrors({ general: 'Invalid email or password. Please try again.' });
+                setErrors({ email: 'Invalid email or password. Please try again.' });
             } else {
-                setErrors({ general: apiMsg || 'Login failed. Please check your network and credentials.' });
+                setErrors({ email: apiMsg || 'Login failed. Please check your network and credentials.' });
             }
             setIsLoading(false);
         }

@@ -13,6 +13,7 @@ export function useTeamMembers() {
     const [selectedStatus, setSelectedStatus] = useState<string>('all');
     const [blockingMember, setBlockingMember] = useState<TeamMember | null>(null);
     const [deletingMember, setDeletingMember] = useState<TeamMember | null>(null);
+    const [verifyingMember, setVerifyingMember] = useState<TeamMember | null>(null);
 
     const fetchMembers = async () => {
         try {
@@ -38,6 +39,10 @@ export function useTeamMembers() {
                     isBlocked,
                     blockReason: m.block_reason || undefined,
                     blockedAt: m.blocked_at || undefined,
+                    isDriver: Boolean(m.is_driver || (m.role?.slug || '').toLowerCase() === 'driver' || (typeof m.role === 'string' && m.role.toLowerCase().includes('driver'))),
+                    isVerified: Boolean(m.is_verified),
+                    verificationStatus: m.verification_status ?? null,
+                    driverCompliance: m.driver_compliance ?? null,
                     joinDate: m.created_at ? new Date(m.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Recently',
                     lastLogin: m.last_active_at ? new Date(m.last_active_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : 'Recently',
                     avatar: (m.name || `${m.first_name || ''} ${m.last_name || ''}`.trim() || 'TM')
@@ -96,7 +101,7 @@ export function useTeamMembers() {
             showToast(`Moved ${deletingMember.name} to the Trash Bin`, 'success');
         } catch (err: any) {
             console.error('Failed to delete member:', err);
-            showToast(err.response?.data?.message || 'Failed to delete team member', 'error');
+            showToast(err?.data?.message || err?.response?.data?.message || 'Failed to delete team member', 'error');
         }
     };
 
@@ -147,6 +152,8 @@ export function useTeamMembers() {
         setBlockingMember,
         deletingMember,
         setDeletingMember,
+        verifyingMember,
+        setVerifyingMember,
         handleNavigateProfile,
         handleConfirmDelete,
         handleUnblockMember,

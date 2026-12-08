@@ -82,7 +82,7 @@ export function useAvailabilityDashboardData(enabled: boolean = true) {
             // Fetch vehicles list to populate vehicle metrics if needed
             let vehiclesList: any[] = [];
             try {
-                const vehRes = await apiClient.get('/supplier/vehicles');
+                const vehRes = await apiClient.get('/supplier/availability/vehicles');
                 vehiclesList = vehRes?.data?.data?.data || vehRes?.data?.data || vehRes?.data || [];
             } catch { }
 

@@ -8,6 +8,7 @@ import { TeamMember } from '../types/team.types';
 import { TeamMemberRowActions } from './TeamMemberRowActions';
 import BlockMemberModal from './BlockMemberModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
+import VerifyDriverModal from './VerifyDriverModal';
 import { useToastStore } from '@/stores/useToastStore';
 import { useTeamMembers } from '../hooks/useTeamMembers';
 import { getTeamMemberColumns } from './teamMemberColumns';
@@ -31,6 +32,8 @@ export default function TeamMembersTab({ headerTabs }: TeamMembersTabProps = {})
         setBlockingMember,
         deletingMember,
         setDeletingMember,
+        verifyingMember,
+        setVerifyingMember,
         handleNavigateProfile,
         handleConfirmDelete,
         handleUnblockMember,
@@ -131,6 +134,7 @@ export default function TeamMembersTab({ headerTabs }: TeamMembersTabProps = {})
                         onBlock={(m) => setBlockingMember(m)}
                         onUnblock={handleUnblockMember}
                         onResendInvite={handleResendInvite}
+                        onVerifyDriver={(m) => setVerifyingMember(m)}
                     />
                 )}
                 actionsColumnClassName="w-[80px] min-w-[80px] text-right pr-3"
@@ -154,6 +158,22 @@ export default function TeamMembersTab({ headerTabs }: TeamMembersTabProps = {})
                     onSuccess={(updated) => {
                         setMembers((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
                         showToast(`${updated.name} has been blocked and access revoked`, 'success');
+                    }}
+                />
+            )}
+
+            {verifyingMember && (
+                <VerifyDriverModal
+                    member={verifyingMember}
+                    onClose={() => setVerifyingMember(null)}
+                    onUpdated={(memberId, isVerified, verificationStatus) => {
+                        setMembers((prev) =>
+                            prev.map((m) =>
+                                m.id === memberId
+                                    ? { ...m, isVerified, verificationStatus }
+                                    : m
+                            )
+                        );
                     }}
                 />
             )}

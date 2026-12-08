@@ -44,12 +44,16 @@ export function handleAuthError(status: number, data: any) {
 
             const isAuthPage =
                 window.location.pathname === '/web/login' ||
+                window.location.pathname === '/web/login/verify-otp' ||
                 window.location.pathname === '/web/register' ||
                 window.location.pathname === '/login' ||
                 window.location.pathname === '/register';
 
             if (!isAuthPage) {
-                window.location.href = '/web/login';
+                const sessionMsg = data?.session_revoked && data?.message
+                    ? `?error=${encodeURIComponent(data.message)}`
+                    : '';
+                window.location.href = `/web/login${sessionMsg}`;
             }
         }
     }

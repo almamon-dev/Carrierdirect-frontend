@@ -79,13 +79,6 @@ export default function LoginPage() {
                         </div>
                     )}
 
-                    {/* Error Alert */}
-                    {errors.general && (
-                        <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 rounded-md text-xs font-medium text-red-600 dark:text-red-400 text-center">
-                            {errors.general}
-                        </div>
-                    )}
-
                     <LoginFormFields
                         email={formData.email}
                         password={formData.password}
@@ -95,12 +88,7 @@ export default function LoginPage() {
                         onSubmit={handleSubmit}
                     />
 
-                    <LoginSocialAndDemoSection
-                        onSelectDemo={(email, password) => {
-                            setFormData({ email, password });
-                            setErrors({});
-                        }}
-                    />
+                    <LoginSocialAndDemoSection />
                 </div>
             </div>
 

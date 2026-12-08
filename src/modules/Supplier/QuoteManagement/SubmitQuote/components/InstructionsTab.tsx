@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { FileText, Download } from 'lucide-react';
+import { FileText, Download, Eye } from 'lucide-react';
 import { QuoteRequest } from '../../data/quoteRequestsData';
 
 interface InstructionsTabProps {
@@ -61,14 +61,27 @@ export const InstructionsTab: React.FC<InstructionsTabProps> = ({ requestDetails
                                     <FileText size={14} className="text-slate-500 shrink-0" />
                                     <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">{doc.name}</span>
                                 </div>
-                                <a 
-                                    href={doc.url || '#'} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer" 
-                                    className="flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 bg-slate-50 dark:bg-[#252a32] border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-[3px]"
-                                >
-                                    <Download size={11} /> Download
-                                </a>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                    {doc.url && (
+                                        <a
+                                            href={doc.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-1 text-[11px] font-medium text-[#ff4a1f] hover:text-[#d13915] bg-orange-50/70 dark:bg-[#252a32] border border-orange-200/80 dark:border-slate-700 px-2 py-0.5 rounded-[3px] transition-colors"
+                                        >
+                                            <Eye size={11} /> View
+                                        </a>
+                                    )}
+                                    <a
+                                        href={doc.url || '#'}
+                                        download={doc.name}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 bg-slate-50 dark:bg-[#252a32] border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-[3px] transition-colors"
+                                    >
+                                        <Download size={11} /> Download
+                                    </a>
+                                </div>
                             </div>
                         ))}
                     </div>

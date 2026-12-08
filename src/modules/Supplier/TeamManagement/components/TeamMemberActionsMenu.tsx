@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Eye, Mail, Ban, CheckCircle, Trash2, Copy, Check, Send } from 'lucide-react';
+import { Eye, Mail, Ban, CheckCircle, Trash2, Copy, Check, Send, ShieldCheck } from 'lucide-react';
 import { TeamMember } from '../types/team.types';
 
 interface TeamMemberActionsMenuProps {
@@ -13,6 +13,7 @@ interface TeamMemberActionsMenuProps {
     onBlock?: (row: TeamMember) => void;
     onUnblock?: (row: TeamMember) => void;
     onResendInvite?: (row: TeamMember) => void;
+    onVerifyDriver?: (row: TeamMember) => void;
 }
 
 export const TeamMemberActionsMenu: React.FC<TeamMemberActionsMenuProps> = ({
@@ -24,6 +25,7 @@ export const TeamMemberActionsMenu: React.FC<TeamMemberActionsMenuProps> = ({
     onBlock,
     onUnblock,
     onResendInvite,
+    onVerifyDriver,
 }) => {
     const navigate = useNavigate();
     const [copied, setCopied] = useState(false);
@@ -68,6 +70,20 @@ export const TeamMemberActionsMenu: React.FC<TeamMemberActionsMenuProps> = ({
                     <Eye size={14} className="text-slate-400 shrink-0" />
                     <span>View Profile</span>
                 </button>
+
+                {row.isDriver && onVerifyDriver && (
+                    <button
+                        type="button"
+                        className="w-full text-left px-3.5 py-2 text-xs text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 flex items-center gap-2.5 transition-colors font-semibold cursor-pointer"
+                        onClick={() => {
+                            onClose();
+                            onVerifyDriver(row);
+                        }}
+                    >
+                        <ShieldCheck size={14} className="shrink-0" />
+                        <span>Driver Compliance</span>
+                    </button>
+                )}
 
                 {isPending && onResendInvite && (
                     <button

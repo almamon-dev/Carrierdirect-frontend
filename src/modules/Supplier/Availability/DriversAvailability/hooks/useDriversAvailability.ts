@@ -108,7 +108,8 @@ export function useDriversAvailability() {
                             assignedServiceArea: m.assigned_service_area || m.service_area?.formatted || (m.service_area?.city ? `${m.service_area.city}, ${m.service_area.country}` : null),
                             service_area: m.service_area || null,
                             service_area_id: m.service_area_id || m.service_area?.id || null,
-                            is_verified: m.is_verified ?? true,
+                            is_verified: Boolean(m.is_verified),
+                            verification_status: m.verification_status ?? (m.is_verified ? 'verified' : 'pending_setup'),
                         }));
                     }
                 } catch {

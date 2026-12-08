@@ -12,6 +12,24 @@ export interface TeamMember {
     isBlocked?: boolean;
     blockReason?: string;
     blockedAt?: string;
+    isDriver?: boolean;
+    isVerified?: boolean;
+    verificationStatus?: string | null;
+    driverCompliance?: {
+        license_number?: string | null;
+        license_class?: string | null;
+        license_expiry_date?: string | null;
+        license_front_url?: string | null;
+        license_back_url?: string | null;
+        medical_card_number?: string | null;
+        medical_card_expiry_date?: string | null;
+        medical_card_url?: string | null;
+        insurance_provider?: string | null;
+        insurance_policy_number?: string | null;
+        insurance_url?: string | null;
+        rejection_reason?: string | null;
+        has_uploaded_docs?: boolean;
+    } | null;
     lastLogin: string;
     joinDate?: string;
     location: string;

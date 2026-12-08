@@ -11,6 +11,7 @@ interface TeamMemberRowActionsProps {
     onBlock?: (row: TeamMember) => void;
     onUnblock?: (row: TeamMember) => void;
     onResendInvite?: (row: TeamMember) => void;
+    onVerifyDriver?: (row: TeamMember) => void;
 }
 
 export const TeamMemberRowActions: React.FC<TeamMemberRowActionsProps> = ({
@@ -19,6 +20,7 @@ export const TeamMemberRowActions: React.FC<TeamMemberRowActionsProps> = ({
     onBlock,
     onUnblock,
     onResendInvite,
+    onVerifyDriver,
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0 });
@@ -80,6 +82,7 @@ export const TeamMemberRowActions: React.FC<TeamMemberRowActionsProps> = ({
                 onBlock={onBlock}
                 onUnblock={onUnblock}
                 onResendInvite={onResendInvite}
+                onVerifyDriver={onVerifyDriver}
             />
         </div>
     );

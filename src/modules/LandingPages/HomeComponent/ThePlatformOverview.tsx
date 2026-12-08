@@ -4,10 +4,15 @@ import { useLandingCMS } from "../components/useLandingCMS";
 import useScrollReveal from "@/Hooks/useScrollReveal";
 import { API_CONFIG } from "@/config/api";
 
+const DEFAULT_PLATFORM_IMAGE = "/images/CarrierDirect%20Shipment%20Dashboard%20Mockup.png";
+
 function getAssetUrl(url?: string | null): string {
   if (!url || typeof url !== "string" || url.trim() === "") return "";
   const trimmed = url.trim();
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:")) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("/images/")) {
     return trimmed;
   }
   const apiBase = API_CONFIG.baseURL ? API_CONFIG.baseURL.replace(/\/api\/?$/, "") : "http://localhost:8000";
@@ -103,23 +108,21 @@ export default function ThePlatformOverview() {
             reveal.isVisible ? "visible" : ""
           }`}
         >
-          {/* Left/Center Visual Area: Exactly ONE Single Image (No Border, No Box Background) */}
+          {/* Left/Center Visual Area: CMS Image with Local Default Mockup Fallback */}
           <div className="lg:col-span-8 flex items-center justify-center">
-            {platformImage ? (
-              <div className="relative mx-auto max-w-2xl lg:max-w-none w-full flex items-center justify-center">
-                <img
-                  src={getAssetUrl(platformImage)}
-                  alt="CarrierDirect Platform Preview"
-                  className="w-full h-auto max-h-[380px] object-contain"
-                />
-              </div>
-            ) : (
-              <div className="w-full max-w-xl h-56 sm:h-72 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center p-5 text-center">
-                <Monitor className="w-9 h-9 text-[#ea580c] mb-2" />
-                <p className="font-bold text-gray-700 text-sm">Platform Overview Image</p>
-                <p className="text-xs text-gray-400 mt-1">Upload a single overview image in Admin CMS</p>
-              </div>
-            )}
+            <div className="relative mx-auto max-w-2xl lg:max-w-none w-full flex items-center justify-center">
+              <img
+                src={platformImage ? getAssetUrl(platformImage) : DEFAULT_PLATFORM_IMAGE}
+                alt="CarrierDirect Platform Preview"
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  if (el.dataset.fallbackApplied) return;
+                  el.dataset.fallbackApplied = "1";
+                  el.src = DEFAULT_PLATFORM_IMAGE;
+                }}
+                className="w-full h-auto max-h-[400px] object-contain"
+              />
+            </div>
           </div>
 
           {/* Right Column: 3 Feature Description Cards (4 cols on lg) */}

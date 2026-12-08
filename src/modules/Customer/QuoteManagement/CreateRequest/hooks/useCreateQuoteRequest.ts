@@ -18,6 +18,7 @@ export function useCreateQuoteRequest() {
   const showToast = useToastStore((state) => state.showToast);
   const { countSelected, allServices } = useCargoServices();
   const repeatData = location.state?.repeatData || location.state?.initialData;
+  const repeatIdParam = searchParams.get('repeat');
 
   const getQuoteSessionId = (): string => {
     let sid = sessionStorage.getItem('quote_request_session_id');
@@ -35,13 +36,17 @@ export function useCreateQuoteRequest() {
 
   const setActiveTab = (tab: string) => {
     const sid = searchParams.get('session_id') || getQuoteSessionId();
-    setSearchParams({ tab, slug: tab, session_id: sid }, { replace: true });
+    const nextParams: Record<string, string> = { tab, slug: tab, session_id: sid };
+    if (repeatIdParam) nextParams.repeat = repeatIdParam;
+    setSearchParams(nextParams, { replace: true });
   };
 
   useEffect(() => {
     if (!searchParams.get('session_id') || !searchParams.get('tab')) {
       const sid = getQuoteSessionId();
-      setSearchParams({ tab: activeTab, slug: activeTab, session_id: sid }, { replace: true });
+      const nextParams: Record<string, string> = { tab: activeTab, slug: activeTab, session_id: sid };
+      if (repeatIdParam) nextParams.repeat = repeatIdParam;
+      setSearchParams(nextParams, { replace: true });
     }
   }, []);
 
@@ -53,7 +58,8 @@ export function useCreateQuoteRequest() {
 
   const { isRepeatMode, setIsRepeatMode, repeatSource, setRepeatSource } = useRepeatQuoteData(
     repeatData,
-    setFormData
+    setFormData,
+    repeatIdParam
   );
 
   const errors = useMemo(() => validateCreateQuoteForm(formData), [formData]);

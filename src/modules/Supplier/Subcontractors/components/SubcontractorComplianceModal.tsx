@@ -429,11 +429,12 @@ export const SubcontractorComplianceModal: React.FC<SubcontractorComplianceModal
                             type="button"
                             variant="primary"
                             size="sm"
-                            disabled={isSubmitting || isVerified}
+                            disabled={isSubmitting || isVerified || (!doc1.url && !doc2.url)}
                             onClick={handleApprove}
+                            title={!isVerified && !doc1.url && !doc2.url ? 'Upload at least one compliance document before verifying' : undefined}
                             className={`h-8 px-3.5 text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors ${
-                                isVerified
-                                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-default'
+                                isVerified || (!doc1.url && !doc2.url)
+                                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed'
                                     : 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
                             }`}
                         >

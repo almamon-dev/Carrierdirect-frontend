@@ -1,13 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import DemoCredentials from './DemoCredentials';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 
-interface LoginSocialAndDemoSectionProps {
-    onSelectDemo: (email: string, pass: string) => void;
-}
-
-export const LoginSocialAndDemoSection: React.FC<LoginSocialAndDemoSectionProps> = ({ onSelectDemo }) => {
+export const LoginSocialAndDemoSection: React.FC = () => {
     return (
         <>
             {/* Divider */}
@@ -24,9 +19,6 @@ export const LoginSocialAndDemoSection: React.FC<LoginSocialAndDemoSectionProps>
 
             {/* Google Sign-In (Zero-Reload SPA Popup) */}
             <GoogleAuthButton role="customer" label="Sign in with Google" />
-
-            {/* Demo Credentials */}
-            <DemoCredentials onSelect={onSelectDemo} />
 
             {/* Footer Register Link */}
             <p className="mt-6 text-center text-sm text-gray-600 dark:text-slate-400">

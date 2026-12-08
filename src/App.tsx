@@ -15,7 +15,7 @@ export default function App() {
     <ErrorBoundary>
       <GlobalToast />
       <ExportComingSoonModal />
-      <RouterProvider router={router} />
+      <RouterProvider router={router} future={{ v7_startTransition: true }} />
     </ErrorBoundary>
   );
 }

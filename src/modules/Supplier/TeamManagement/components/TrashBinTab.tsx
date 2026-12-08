@@ -25,7 +25,11 @@ export default function TrashBinTab({ headerTabs }: TrashBinTabProps = {}) {
         try {
             setIsLoading(true);
             const res = await apiClient.get('/supplier/team/trash');
-            const list = res.data?.data?.members || res.data?.data || res.data || [];
+            const list =
+                res?.data?.members ||
+                res?.members ||
+                res?.data?.data?.members ||
+                (Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : []);
             setTrashedMembers(Array.isArray(list) ? list : []);
         } catch (err) {
             console.error('Failed to fetch trashed team members:', err);
@@ -47,7 +51,7 @@ export default function TrashBinTab({ headerTabs }: TrashBinTabProps = {}) {
             showToast(`Successfully restored ${row.name} (${row.email}) to the active team!`, 'success');
         } catch (err: any) {
             console.error('Failed to restore member:', err);
-            showToast(err.response?.data?.message || 'Failed to restore member', 'error');
+            showToast(err?.data?.message || err?.response?.data?.message || 'Failed to restore member', 'error');
         }
     };
 
@@ -60,7 +64,7 @@ export default function TrashBinTab({ headerTabs }: TrashBinTabProps = {}) {
             showToast(`Permanently deleted ${permanentlyDeletingMember.name} from the system`, 'success');
         } catch (err: any) {
             console.error('Failed to force delete member:', err);
-            showToast(err.response?.data?.message || 'Failed to delete member permanently', 'error');
+            showToast(err?.data?.message || err?.response?.data?.message || 'Failed to delete member permanently', 'error');
         }
     };
 
