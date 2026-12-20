@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { 
     X, Truck, Calendar, Euro, Clock, ArrowRight, ShieldCheck, 
@@ -119,9 +120,17 @@ export const ReorderSameCarrierModal: React.FC<ReorderSameCarrierModalProps> = (
         });
     };
 
-    return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="relative w-full max-w-xl bg-white dark:bg-[#1e2329] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]">
+    if (typeof document === 'undefined') return null;
+
+    return createPortal(
+        <div
+            className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200 text-left whitespace-normal"
+            onClick={onClose}
+        >
+            <div
+                className="relative w-full max-w-xl bg-white dark:bg-[#1e2329] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]"
+                onClick={(e) => e.stopPropagation()}
+            >
                 
                 {/* Header Banner */}
                 <div className="relative bg-gradient-to-r from-orange-600 via-[#ff4a1f] to-amber-600 text-white p-4 sm:p-5 flex items-start justify-between shrink-0">
@@ -336,9 +345,9 @@ export const ReorderSameCarrierModal: React.FC<ReorderSameCarrierModalProps> = (
                     {/* Driver App Notice */}
                     <div className="flex items-start gap-2 p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-[11.5px] text-emerald-800 dark:text-emerald-300">
                         <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                            <p className="font-semibold leading-tight">Fresh Quotations & Driver App Tracking Guaranteed</p>
-                            <p className="text-[10.5px] text-emerald-700 dark:text-emerald-400/90 mt-0.5">
+                        <div className="min-w-0">
+                            <p className="font-semibold leading-tight">Fresh Quotations &amp; Driver App Tracking Guaranteed</p>
+                            <p className="text-[10.5px] text-emerald-700 dark:text-emerald-400/90 mt-0.5 leading-relaxed">
                                 A fresh RFQ will be published to receive new quotes. Once you review and accept a quote, the carrier dispatches with live GPS tracking and digital POD.
                             </p>
                         </div>
@@ -391,7 +400,8 @@ export const ReorderSameCarrierModal: React.FC<ReorderSameCarrierModalProps> = (
                     </div>
                 </form>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

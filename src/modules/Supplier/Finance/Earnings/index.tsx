@@ -11,6 +11,7 @@ import { EarningsRowActions } from "./components/EarningsRowActions";
 import { EarningsStatsGrid } from "./components/EarningsStatsGrid";
 import { EarningsChartSection } from "./components/EarningsChartSection";
 import { getEarningsColumns } from "./components/EarningsColumns";
+import { IncomeExpenditureReportSection } from "./components/IncomeExpenditureReportSection";
 
 export type { EarningItem } from "./types/earnings.types";
 
@@ -136,6 +137,9 @@ export default function Earnings() {
                     />
                 </div>
             </div>
+
+            {/* Income & Expenditure Report */}
+            <IncomeExpenditureReportSection />
         </div>
     );
 }

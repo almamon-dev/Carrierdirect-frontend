@@ -8,6 +8,7 @@ import { lockScreenRoutes } from './LockScreen';
 import { sessionExpiredRoutes } from './SessionExpired';
 import { unauthorizedRoutes } from './Unauthorized';
 import { invitationAcceptedRoutes } from './InvitationAccepted';
+import SupplierInvitePage from './SupplierInvite/SupplierInvitePage';
 import { RouteObject } from 'react-router-dom';
 
 export const authRoutes: RouteObject[] = [
@@ -24,6 +25,10 @@ export const authRoutes: RouteObject[] = [
             ...sessionExpiredRoutes,
             ...unauthorizedRoutes,
             ...invitationAcceptedRoutes,
+            {
+                path: 'supplier-invite',
+                element: <SupplierInvitePage />,
+            },
         ]
     }
 ];

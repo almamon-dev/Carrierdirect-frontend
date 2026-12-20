@@ -94,6 +94,13 @@ export const buildQuoteRequestFormData = (
     if (formData.currency) submitData.append('currency', formData.currency);
     submitData.append('allow_negotiation', formData.allowNegotiation ? '1' : '0');
     submitData.append('receive_multiple', formData.receiveMultiple ? '1' : '0');
+    if (formData.invitePreferredSupplier) {
+        submitData.append('invite_preferred_supplier', '1');
+        if (formData.preferredSupplierName) submitData.append('preferred_supplier_name', formData.preferredSupplierName);
+        if (formData.preferredSupplierEmail) submitData.append('preferred_supplier_email', formData.preferredSupplierEmail);
+        if (formData.preferredSupplierCompany) submitData.append('preferred_supplier_company', formData.preferredSupplierCompany);
+        if (formData.preferredSupplierPhone) submitData.append('preferred_supplier_phone', formData.preferredSupplierPhone);
+    }
     if (formData.autoExpire) submitData.append('auto_expire', formData.autoExpire);
 
     if (formData.customerNotes) submitData.append('customer_notes', formData.customerNotes);

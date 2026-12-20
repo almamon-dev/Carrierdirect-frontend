@@ -28,10 +28,14 @@ export const ViewQuotePricing: React.FC<ViewQuotePricingProps> = ({
     const supplier = quote.supplier || {};
 
     // User details (NO email, NO password)
-    const requesterName = customer.name || req.customer_name || req.user_name || '-';
-    const requesterCompany = customer.company_name || req.company_name || 'Enterprise Shipper';
-    const requesterPhone = customer.phone || req.customer_phone || req.phone || '+49 30 1234567';
-    const requesterCity = customer.city || req.pickup_city || 'Berlin, Germany';
+    const requesterName = customer.name || req.customer_name || req.user_name || '—';
+    const requesterCompany = customer.company_name || req.company_name || '—';
+    const requesterPhone = customer.phone || req.customer_phone || req.phone || '—';
+    const requesterCity = customer.city || req.pickup_city || '—';
+
+    const VALIDITY_MAP: Record<string, string> = { '24h': '24 Hours', '48h': '48 Hours', '3d': '3 Days', '72h': '72 Hours', '7d': '7 Days', '14d': '14 Days' };
+    const rawValidity = quote.estimated_time || quote.validity;
+    const formattedValidity = rawValidity ? (VALIDITY_MAP[rawValidity] || rawValidity) : '48 Hours';
 
     const carrierName = quote.supplier_name || supplier.company_name || supplier.name || 'Verified Carrier';
     const carrierRating = quote.rating !== undefined && quote.rating !== null ? Number(quote.rating).toFixed(1) : (supplier.rating !== undefined && supplier.rating !== null ? Number(supplier.rating).toFixed(1) : '0.0');
@@ -82,8 +86,8 @@ export const ViewQuotePricing: React.FC<ViewQuotePricingProps> = ({
                     }
                 />
 
-                {/* SECTION 2: USER & REQUESTER (NO EMAIL, NO PASSWORD) */}
-                <SectionHeader title="User & Requester Details" icon={User} />
+                {/* SECTION 2: SHIPPER / REQUESTER (NO EMAIL, NO PASSWORD) */}
+                <SectionHeader title="Shipper / Requester Details" icon={User} />
                 <ViewField
                     label="Requester Name"
                     value={
@@ -96,7 +100,7 @@ export const ViewQuotePricing: React.FC<ViewQuotePricingProps> = ({
                     }
                 />
                 <ViewField label="Company Name" value={requesterCompany} />
-                <ViewField label="Contact Phone" value={requesterPhone} />
+                <ViewField label="Shipper Phone" value={requesterPhone} />
                 <ViewField label="Requester Location" value={requesterCity} />
                 <ViewField
                     label="Account Status"
@@ -110,7 +114,7 @@ export const ViewQuotePricing: React.FC<ViewQuotePricingProps> = ({
                 {/* SECTION 3: COMMERCIAL TERMS & POLICY */}
                 <SectionHeader title="Commercial Terms & Policy" icon={FileText} />
                 <ViewField label="Payment Term" value={<span className="font-bold text-slate-800 dark:text-slate-200">{quote.payment_terms || 'Net 15 Days'}</span>} />
-                <ViewField label="Offer Validity" value={quote.estimated_time || quote.validity || '48 Hours'} />
+                <ViewField label="Offer Validity" value={formattedValidity} />
                 <ViewField label="Price Negotiation" value={<span className="text-emerald-600 dark:text-emerald-400 font-semibold">Enabled (Counter-offers allowed)</span>} />
                 <ViewField label="Cancellation Policy" value="Free cancellation up to 24h before pickup" />
                 {quote.notes && (

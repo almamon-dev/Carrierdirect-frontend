@@ -72,7 +72,17 @@ export const QuotationOfferForm: React.FC<QuotationOfferFormProps> = ({
             if (submitted.extra_charges && Array.isArray(submitted.extra_charges)) {
                 setExtraCharges(submitted.extra_charges);
             }
-            if (submitted.validity) setValidity(submitted.validity);
+            const savedValidity = submitted.estimated_time || submitted.validity;
+            if (savedValidity) {
+                const presetValidities = ['24h', '48h', '3d', '7d'];
+                if (presetValidities.includes(savedValidity)) {
+                    setValidity(savedValidity);
+                    setCustomValidity('');
+                } else {
+                    setValidity('custom');
+                    setCustomValidity(savedValidity);
+                }
+            }
             if (submitted.payment_term) setPaymentTerm(submitted.payment_term);
             if (submitted.supplier_accepted_pay_later_at) setAcceptedPayLaterTerms(true);
         } else if (!price && requestDetails.budget && requestDetails.budget !== '—' && requestDetails.budget !== 'Open / Flexible' && requestDetails.budget !== 'Negotiable') {

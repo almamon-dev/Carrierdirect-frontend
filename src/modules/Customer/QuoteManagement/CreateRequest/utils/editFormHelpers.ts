@@ -58,6 +58,11 @@ export const INITIAL_QUOTE_FORM_DATA: QuoteFormData = {
     currency: '€',
     allowNegotiation: true,
     receiveMultiple: true,
+    invitePreferredSupplier: false,
+    preferredSupplierName: '',
+    preferredSupplierEmail: '',
+    preferredSupplierCompany: '',
+    preferredSupplierPhone: '',
     autoExpire: '',
 
     customerNotes: '',

@@ -83,15 +83,15 @@ export function getTeamMemberColumns({
         {
             id: 'role',
             label: 'Role',
-            className: 'w-[120px] min-w-[120px]',
+            className: 'w-[185px] min-w-[185px]',
             render: (row) => (
-                <div className="flex items-center gap-1.5 min-h-[26px]">
-                    <span className="whitespace-nowrap font-medium text-slate-800 dark:text-slate-200 text-xs">
+                <div className="flex items-center gap-1.5 min-h-[26px] min-w-0 overflow-hidden">
+                    <span className="whitespace-nowrap truncate font-medium text-slate-800 dark:text-slate-200 text-xs" title={row.role}>
                         {row.role}
                     </span>
                     {row.isDriver && (
                         <span
-                            className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap ${
+                            className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${
                                 row.isVerified
                                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                     : row.verificationStatus === 'under_review'

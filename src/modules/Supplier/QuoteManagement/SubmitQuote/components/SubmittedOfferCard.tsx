@@ -30,13 +30,13 @@ export const SubmittedOfferCard: React.FC<SubmittedOfferCardProps> = ({
     const extraChargesTotal = extraCharges.reduce((acc: number, c: any) => acc + (parseFloat(String(c.amount || 0)) || 0), 0);
     const totalAmountNum = parseFloat(String(quote.amount || (baseAmountNum + extraChargesTotal)));
 
-    const VALIDITY_MAP: Record<string, string> = { '24h': '24 Hours', '48h': '48 Hours', '72h': '72 Hours', '7d': '7 Days', '14d': '14 Days' };
+    const VALIDITY_MAP: Record<string, string> = { '24h': '24 Hours', '48h': '48 Hours', '3d': '3 Days', '72h': '72 Hours', '7d': '7 Days', '14d': '14 Days' };
     const formatValidity = (v?: string) => (v ? (VALIDITY_MAP[v] || v) : '48 Hours');
 
     const TERM_MAP: Record<string, string> = { immediate: 'Due on Receipt', due_on_receipt: 'Due on Receipt', net7: 'Net 7 Days', net15: 'Net 15 Days', net30: 'Net 30 Days', net60: 'Net 60 Days' };
     const formatPaymentTerm = (p?: string) => (p ? (TERM_MAP[p] || p) : 'Net 15 Days');
 
-    const validityDisplay = formatValidity(quote.validity || quote.estimated_time);
+    const validityDisplay = formatValidity(quote.estimated_time || quote.validity);
     const paymentTermDisplay = formatPaymentTerm(quote.payment_term);
     const remarks = quote.notes || 'Standard offer';
 

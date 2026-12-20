@@ -1,5 +1,7 @@
 import React from "react";
+import { QuotaReminderBanner } from "@/components";
 import { GPSComingSoonModal, SubscriptionLockModal } from "@/components/modals";
+import { useSubscriptionQuota } from "@/hooks/useSubscriptionQuota";
 import { useCustomerDashboard } from "./hooks/useCustomerDashboard";
 import { DashboardMetricsGrid } from "./components/DashboardMetricsGrid";
 import { DashboardChartsRow } from "./components/DashboardChartsRow";
@@ -36,10 +38,29 @@ export default function CustomerDashboard() {
     setGpsModalData,
   } = useCustomerDashboard();
 
+  const {
+    isLoading: isQuotaLoading,
+    isTrial,
+    daysRemaining,
+    quotesLimit,
+    quotesUsed,
+    isPaidUnlimited,
+  } = useSubscriptionQuota();
+
   const hasWalletAccess = Boolean(canUsePayLater || profile?.is_pay_later_eligible || profile?.has_wallet_access);
 
   return (
     <div className="p-3 sm:p-4 md:p-5 space-y-3.5 sm:space-y-4 bg-[#f8fafc] dark:bg-[#12161c] min-h-screen transition-colors duration-200">
+      {(isQuotaLoading || !isPaidUnlimited) && (
+        <QuotaReminderBanner
+          isLoading={isQuotaLoading}
+          title={isTrial ? "7-Day Free Trial Status" : "Subscription Required"}
+          quotaUsed={quotesUsed}
+          maxQuota={quotesLimit}
+          daysRemaining={daysRemaining}
+        />
+      )}
+
       <DashboardMetricsGrid
         metrics={metrics}
         hasWalletAccess={hasWalletAccess}

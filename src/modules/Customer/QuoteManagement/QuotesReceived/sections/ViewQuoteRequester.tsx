@@ -15,10 +15,10 @@ export const ViewQuoteRequester: React.FC<ViewQuoteRequesterProps> = ({ quote, r
     const req = requestDetail || quote.quote_request || {};
     const customer = req.customer || req.user || {};
 
-    const requesterName = customer.name || req.customer_name || req.user_name || req.contact_name || 'Customer / Consignor';
-    const requesterCompany = customer.company_name || req.company_name || 'Direct Shipper';
-    const requesterEmail = customer.email || req.customer_email || req.email || 'confidential@customer.com';
-    const requesterPhone = customer.phone || req.customer_phone || req.phone || '+49 30 1234567';
+    const requesterName = customer.name || req.customer_name || req.user_name || req.contact_name || '—';
+    const requesterCompany = customer.company_name || req.company_name || '—';
+    const requesterEmail = customer.email || req.customer_email || req.email || '—';
+    const requesterPhone = customer.phone || req.customer_phone || req.phone || '—';
     
     const targetBudget = req.budget || req.target_budget || req.price;
     const priority = req.priority || 'Normal';
@@ -43,7 +43,7 @@ export const ViewQuoteRequester: React.FC<ViewQuoteRequesterProps> = ({ quote, r
                 />
                 <ViewField label="Company Name" value={requesterCompany} />
                 <ViewField label="Contact Email" value={requesterEmail} />
-                <ViewField label="Contact Phone" value={requesterPhone} />
+                <ViewField label="Shipper Phone" value={requesterPhone} />
 
                 <SectionHeader title="Quote Request Information" icon={FileText} />
                 <ViewField

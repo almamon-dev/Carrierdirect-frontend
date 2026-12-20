@@ -97,7 +97,7 @@ export const LegAssignmentSection: React.FC<LegAssignmentSectionProps> = ({
             const isOffline = d.duty_status === 'offline';
             const isEligible = typeof d.is_eligible === 'boolean'
                 ? d.is_eligible
-                : (!isBlocked && !isDisabled && !isOnJob && !isOnBreak && !isOffline);
+                : (!isBlocked && !isDisabled && !isOnJob && !isOnBreak);
 
             let badge = 'Available';
             let badgeColor: 'success' | 'info' | 'warning' | 'danger' | 'neutral' = 'success';
@@ -115,12 +115,15 @@ export const LegAssignmentSection: React.FC<LegAssignmentSectionProps> = ({
             } else if (isOnBreak) {
                 badge = 'On Break';
                 badgeColor = 'warning';
-            } else if (isOffline) {
-                badge = 'Offline';
+            } else if (isEligible && isOffline) {
+                badge = 'Offline (Ready)';
                 badgeColor = 'neutral';
             } else if (isEligible) {
                 badge = 'Available';
                 badgeColor = 'success';
+            } else if (isOffline) {
+                badge = 'Offline';
+                badgeColor = 'neutral';
             } else {
                 badge = d.status || 'Unavailable';
                 badgeColor = 'neutral';

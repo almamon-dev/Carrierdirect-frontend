@@ -63,11 +63,17 @@ export const QuotaReminderBanner: React.FC<QuotaReminderBannerProps> = ({
         }
     };
 
+    const isExpired = daysRemaining !== undefined && daysRemaining !== null && daysRemaining <= 0;
+
     return (
-        <div className={`p-3 sm:p-3.5 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 dark:from-amber-950/30 dark:via-orange-950/20 dark:to-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-amber-900 dark:text-amber-200 shadow-2xs font-sans ${className}`}>
+        <div className={`p-3 sm:p-3.5 ${
+            isExpired
+                ? 'bg-gradient-to-r from-rose-50 via-red-50/70 to-rose-50 dark:from-rose-950/30 dark:via-red-950/20 dark:to-rose-950/30 border-rose-200/80 dark:border-rose-800/50 text-rose-900 dark:text-rose-200'
+                : 'bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 dark:from-amber-950/30 dark:via-orange-950/20 dark:to-amber-950/30 border-amber-200/80 dark:border-amber-800/50 text-amber-900 dark:text-amber-200'
+        } border rounded-[4px] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs font-sans ${className}`}>
             <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-xs font-bold text-amber-950 dark:text-amber-100 flex items-center gap-1.5">
+                    <h4 className={`text-xs font-bold flex items-center gap-1.5 ${isExpired ? 'text-rose-950 dark:text-rose-100' : 'text-amber-950 dark:text-amber-100'}`}>
                         <span>{title}</span>
                     </h4>
                     {daysRemaining !== undefined && daysRemaining !== null && (
@@ -87,9 +93,13 @@ export const QuotaReminderBanner: React.FC<QuotaReminderBannerProps> = ({
                         </span>
                     )}
                 </div>
-                <div className="text-[11.5px] text-amber-800 dark:text-amber-300 font-medium mt-0.5 leading-snug">
+                <div className={`text-[11.5px] font-medium mt-0.5 leading-snug ${isExpired ? 'text-rose-800 dark:text-rose-300' : 'text-amber-800 dark:text-amber-300'}`}>
                     {description ? (
                         description
+                    ) : isExpired ? (
+                        <span>
+                            Your 7-day free trial has expired. Your existing orders, quotes, and invoices remain accessible — upgrade your plan to create new quote requests.
+                        </span>
                     ) : (
                         <span>
                             You can create <strong className="font-bold text-amber-950 dark:text-amber-100">{maxQuota} {unitLabel}</strong> on your current account{daysRemaining !== undefined && daysRemaining !== null && daysRemaining > 0 ? ` (${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} remaining)` : ''}. You have used <strong className="font-bold text-[#ff4a1f]">{quotaUsed} of {maxQuota}</strong> {unitLabel}.

@@ -63,6 +63,11 @@ export interface QuoteFormData {
     currency: string;
     allowNegotiation: boolean;
     receiveMultiple: boolean;
+    invitePreferredSupplier?: boolean;
+    preferredSupplierName?: string;
+    preferredSupplierEmail?: string;
+    preferredSupplierCompany?: string;
+    preferredSupplierPhone?: string;
     autoExpire: string;
 
     customerNotes: string;

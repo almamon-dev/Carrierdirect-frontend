@@ -125,7 +125,7 @@ export default function TeamMembersTab({ headerTabs }: TeamMembersTabProps = {})
                     />
                 )}
                 tableLayout="fixed"
-                tableClassName="min-w-[1080px]"
+                tableClassName="min-w-[1140px]"
                 actions={(row: TeamMember) => (
                     <TeamMemberRowActions
                         row={row}

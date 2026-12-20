@@ -74,7 +74,12 @@ export function useSelectOptions(
 
     const filteredOptions = useMemo(() => {
         if (!searchQuery.trim()) return finalOptions;
-        const q = searchQuery.toLowerCase();
+        const normalizeText = (value: string) =>
+            value
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase();
+        const q = normalizeText(searchQuery.trim());
         return finalOptions.filter(opt => {
             const nameStr = typeof opt.name === 'string' ? opt.name : '';
             const labelStr = typeof opt.label === 'string' ? opt.label : '';
@@ -84,13 +89,13 @@ export function useSelectOptions(
             const valStr = opt.value !== undefined ? String(opt.value) : '';
             const idStr = opt.id !== undefined ? String(opt.id) : '';
             return (
-                nameStr.toLowerCase().includes(q) ||
-                labelStr.toLowerCase().includes(q) ||
-                searchStr.toLowerCase().includes(q) ||
-                subtitleStr.toLowerCase().includes(q) ||
-                badgeStr.toLowerCase().includes(q) ||
-                valStr.toLowerCase().includes(q) ||
-                idStr.toLowerCase().includes(q)
+                normalizeText(nameStr).includes(q) ||
+                normalizeText(labelStr).includes(q) ||
+                normalizeText(searchStr).includes(q) ||
+                normalizeText(subtitleStr).includes(q) ||
+                normalizeText(badgeStr).includes(q) ||
+                normalizeText(valStr).includes(q) ||
+                normalizeText(idStr).includes(q)
             );
         });
     }, [finalOptions, searchQuery]);

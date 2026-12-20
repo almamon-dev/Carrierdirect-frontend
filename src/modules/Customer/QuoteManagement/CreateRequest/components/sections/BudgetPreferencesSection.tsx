@@ -65,6 +65,55 @@ export const BudgetPreferencesSection: React.FC<SectionProps> = ({
                         />
                         <span>Receive quotes from multiple verified suppliers</span>
                     </label>
+
+                    <label className="flex items-center gap-2 cursor-pointer bg-orange-50/70 dark:bg-orange-950/20 p-2.5 rounded border border-orange-200/80 dark:border-orange-900/50 hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-colors text-xs font-semibold text-slate-800 dark:text-slate-200">
+                        <Checkbox
+                            checked={Boolean(formData.invitePreferredSupplier)}
+                            onChange={(e) => handleCheckboxChange('invitePreferredSupplier', e.target.checked)}
+                        />
+                        <span>Invite Preferred Supplier (Send private one-time shipment invitation)</span>
+                    </label>
+
+                    {formData.invitePreferredSupplier && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-lg border border-orange-200/80 dark:border-orange-900/40 bg-white dark:bg-[#181a20]">
+                            <FormRow label="Supplier Contact Name" required>
+                                <Input
+                                    type="text"
+                                    name="preferredSupplierName"
+                                    value={formData.preferredSupplierName || ''}
+                                    onChange={handleChange}
+                                    placeholder="e.g. John Murphy"
+                                />
+                            </FormRow>
+                            <FormRow label="Supplier Email" required>
+                                <Input
+                                    type="email"
+                                    name="preferredSupplierEmail"
+                                    value={formData.preferredSupplierEmail || ''}
+                                    onChange={handleChange}
+                                    placeholder="supplier@company.com"
+                                />
+                            </FormRow>
+                            <FormRow label="Company Name">
+                                <Input
+                                    type="text"
+                                    name="preferredSupplierCompany"
+                                    value={formData.preferredSupplierCompany || ''}
+                                    onChange={handleChange}
+                                    placeholder="e.g. Murphy Haulage Ltd"
+                                />
+                            </FormRow>
+                            <FormRow label="Phone Number">
+                                <Input
+                                    type="text"
+                                    name="preferredSupplierPhone"
+                                    value={formData.preferredSupplierPhone || ''}
+                                    onChange={handleChange}
+                                    placeholder="+353 87 000 0000"
+                                />
+                            </FormRow>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

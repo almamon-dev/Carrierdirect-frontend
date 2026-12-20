@@ -6,6 +6,22 @@ interface PageContent {
   content: string;
 }
 
+const sanitizeHtml = (rawHtml: string): string => {
+  if (typeof window === 'undefined' || !rawHtml) return '';
+  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+  doc.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach((el) => el.remove());
+  doc.querySelectorAll('*').forEach((el) => {
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      const val = attr.value.trim().toLowerCase();
+      if (name.startsWith('on') || ((name === 'href' || name === 'src') && val.startsWith('javascript:'))) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  });
+  return doc.body.innerHTML;
+};
+
 const DynamicPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const [content, setContent] = useState<PageContent | null>(null);
@@ -47,7 +63,7 @@ const DynamicPage = () => {
               <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-orange-500"></div>
             </div>
           ) : content ? (
-            <div dangerouslySetInnerHTML={{ __html: content.content }} />
+            <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(content.content) }} />
           ) : (
             <div className="text-center py-10">
               <h2 className="text-2xl font-bold text-gray-900 mb-2">Page Not Found</h2>

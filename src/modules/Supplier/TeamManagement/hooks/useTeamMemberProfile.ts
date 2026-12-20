@@ -15,10 +15,11 @@ export function useTeamMemberProfile() {
             setIsLoading(true);
             try {
                 const res = await apiClient.get(`/supplier/team/members/${id}`);
-                const m = res.data?.data || res.data;
+                const m = res?.data?.data || res?.data || res;
                 if (m) {
-                    const isBlocked = m.status === 'blocked' || m.status === 'disabled' || Boolean(m.is_blocked);
-                    const isPending = m.status === 'pending' || m.status === 'invited';
+                    const normalizedStatus = String(m.status || '').toLowerCase().trim();
+                    const isBlocked = normalizedStatus === 'blocked' || normalizedStatus === 'disabled' || Boolean(m.is_blocked);
+                    const isPending = normalizedStatus === 'pending' || normalizedStatus === 'invited';
                     const roleName = m.role?.name || m.role || 'Driver';
                     const lastActive =
                         m.last_login_at && !isPending
@@ -29,16 +30,28 @@ export function useTeamMemberProfile() {
 
                     setMember({
                         id: m.employee_id || (m.id ? `EMP-${m.id}` : `EMP-${id}`),
-                        rawId: m.id || id,
+                        rawId: m.rawId || m.id || id,
                         name: m.name || m.user?.name || '-',
                         avatar: (m.name || 'SM').split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase(),
                         role: roleName,
-                        department: roleName,
-                        designation: roleName,
+                        department: m.department || roleName,
+                        designation: m.designation || roleName,
                         email: m.email || m.user?.email || 'staff@example.com',
                         phone: m.phone || m.user?.phone || '—',
-                        status: (isBlocked ? 'Blocked' : isPending ? 'Pending' : m.status === 'active' ? 'Active' : m.status === 'on_leave' ? 'On Leave' : 'Pending') as any,
+                        status: (isBlocked
+                            ? 'Blocked'
+                            : isPending
+                            ? 'Pending'
+                            : normalizedStatus === 'active'
+                            ? 'Active'
+                            : normalizedStatus === 'on_leave' || normalizedStatus === 'on leave'
+                            ? 'On Leave'
+                            : 'Active') as any,
                         isBlocked,
+                        isDriver: Boolean(m.is_driver),
+                        isVerified: Boolean(m.is_verified),
+                        verificationStatus: m.verification_status ?? null,
+                        driverCompliance: m.driver_compliance ?? null,
                         blockReason: m.block_reason || m.reason || '',
                         blockedAt: m.blocked_at || '',
                         lastLogin: lastActive,

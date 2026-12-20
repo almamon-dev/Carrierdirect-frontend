@@ -11,6 +11,9 @@ interface ViewQuoteTermsNotesProps {
 
 export const ViewQuoteTermsNotes: React.FC<ViewQuoteTermsNotesProps> = ({ quote, requestDetail }) => {
     const req = requestDetail || quote.quote_request || {};
+    const VALIDITY_MAP: Record<string, string> = { '24h': '24 Hours', '48h': '48 Hours', '3d': '3 Days', '72h': '72 Hours', '7d': '7 Days', '14d': '14 Days' };
+    const rawValidity = quote.estimated_time || quote.validity;
+    const formattedValidity = rawValidity ? (VALIDITY_MAP[rawValidity] || rawValidity) : '48 Hours';
 
     return (
         <div className="space-y-3 animate-in fade-in duration-300">
@@ -19,7 +22,7 @@ export const ViewQuoteTermsNotes: React.FC<ViewQuoteTermsNotesProps> = ({ quote,
 
                 <SectionHeader title="Quote Terms & Policy" icon={CreditCard} />
                 <ViewField label="Payment Term" value={<span className="font-bold text-slate-800 dark:text-slate-200">{quote.payment_terms || 'Net 15 Days'}</span>} />
-                <ViewField label="Offer Validity" value={<span className="font-bold text-slate-800 dark:text-slate-200">{quote.estimated_time || quote.validity || '48 Hours'}</span>} />
+                <ViewField label="Offer Validity" value={<span className="font-bold text-slate-800 dark:text-slate-200">{formattedValidity}</span>} />
                 <ViewField label="Escrow Protection" value={<span className="text-emerald-600 font-semibold">100% Escrow Protected Booking</span>} />
                 <ViewField label="Cancellation Policy" value="Free cancellation up to 24h prior to pickup" />
 
