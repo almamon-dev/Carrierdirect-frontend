@@ -21,6 +21,7 @@ function getAuthUser() {
             email?: string;
             user_type?: string;
             supplier_access_mode?: string;
+            scoped_quote_request_id?: number | null;
             guest_supplier_permissions?: Record<string, boolean>;
             profile_picture?: string;
             is_compliance_verified?: boolean;
@@ -68,14 +69,19 @@ export default function SupplierLayout() {
     }, [location.pathname]);
 
     useEffect(() => {
-        if (authUser?.supplier_access_mode !== 'shipment_scoped') return;
+        if (!authUser || authUser.user_type !== 'supplier') return;
 
         let cancelled = false;
         apiClient.get('/user').then((res: any) => {
             if (cancelled) return;
             const freshUser = res?.data?.data || res?.data || res;
-            if (freshUser?.guest_supplier_permissions) {
-                const updated = { ...authUser, guest_supplier_permissions: freshUser.guest_supplier_permissions };
+            if (freshUser && freshUser.id) {
+                const updated = {
+                    ...authUser,
+                    supplier_access_mode: freshUser.supplier_access_mode ?? authUser.supplier_access_mode,
+                    scoped_quote_request_id: freshUser.scoped_quote_request_id ?? authUser.scoped_quote_request_id,
+                    guest_supplier_permissions: freshUser.guest_supplier_permissions ?? authUser.guest_supplier_permissions,
+                };
                 localStorage.setItem(TOKEN_CONFIG.userKey, JSON.stringify(updated));
                 setAuthUser(updated);
                 window.dispatchEvent(new Event('guest-permissions-updated'));
