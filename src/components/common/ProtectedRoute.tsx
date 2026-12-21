@@ -59,6 +59,41 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
                 if (isProfileCompleted && location.pathname === '/supplier/complete-profile') {
                     return <Navigate to="/supplier/dashboard" replace />;
                 }
+
+                // Enforce admin-managed guest supplier module access on direct URL navigation
+                if (user.supplier_access_mode === 'shipment_scoped') {
+                    const perms = user.guest_supplier_permissions || {
+                        chat: true,
+                        quotes: true,
+                        orders: true,
+                        dashboard: true,
+                        notifications: true,
+                        profile: true,
+                        drivers: false,
+                        finance: false,
+                        team: false,
+                        service_areas: false,
+                    };
+                    const p = location.pathname;
+                    const fallbackPath = perms.chat ? '/supplier/messages' : (perms.dashboard ? '/supplier/dashboard' : '/supplier/quotes/requests');
+
+                    const blocked =
+                        p.startsWith('/supplier/subscription') ||
+                        (p === '/supplier/dashboard' && !perms.dashboard) ||
+                        (p.startsWith('/supplier/messages') && !perms.chat) ||
+                        (p.startsWith('/supplier/quotes') && !perms.quotes) ||
+                        (p.startsWith('/supplier/orders') && !perms.orders) ||
+                        (p.startsWith('/supplier/notifications') && !perms.notifications) ||
+                        (p.startsWith('/supplier/settings') && !perms.profile) ||
+                        (p.startsWith('/supplier/availability/routes') && !perms.service_areas) ||
+                        (p.startsWith('/supplier/availability') && !p.startsWith('/supplier/availability/routes') && !perms.drivers) ||
+                        (p.startsWith('/supplier/team') && !perms.team) ||
+                        ((p.startsWith('/supplier/wallet') || p.startsWith('/supplier/finance')) && !perms.finance);
+
+                    if (blocked && p !== fallbackPath) {
+                        return <Navigate to={fallbackPath} replace />;
+                    }
+                }
             } else if (location.pathname === '/supplier/complete-profile') {
                 // Non-supplier owners should never be on complete-profile page
                 return <Navigate to={getRoleDashboardUrl(user)} replace />;

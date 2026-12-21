@@ -6,7 +6,7 @@ import { TOKEN_CONFIG } from '@/config/auth';
 import { navigationMap } from '@/constants/navigation';
 import { getRoleDashboardUrl } from '@/utils/roleDashboard';
 import { LayoutDashboard, LogOut, Settings, X } from 'lucide-react';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { SupplierNavGroup } from './SupplierNavGroup';
 
@@ -19,6 +19,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     const location = useLocation();
     const navigate = useNavigate();
     const currentModule = location.pathname.split('/')[1] || 'dashboard';
+    const [permTick, setPermTick] = useState(0);
+
+    useEffect(() => {
+        const onPermsUpdated = () => setPermTick((t) => t + 1);
+        window.addEventListener('guest-permissions-updated', onPermsUpdated);
+        return () => window.removeEventListener('guest-permissions-updated', onPermsUpdated);
+    }, []);
 
     const rawNavItems = navigationMap[currentModule] || [
         { name: 'Dashboard', path: `/${currentModule}/dashboard`, icon: LayoutDashboard },
@@ -41,6 +48,52 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
     const navItems = useMemo(() => {
         if (!currentUser) return rawNavItems;
+
+        if (currentUser.user_type === 'supplier' && currentUser.supplier_access_mode === 'shipment_scoped') {
+            const perms = currentUser.guest_supplier_permissions || {
+                chat: true,
+                quotes: true,
+                orders: true,
+                dashboard: true,
+                notifications: true,
+                profile: true,
+                drivers: false,
+                finance: false,
+                team: false,
+                service_areas: false,
+            };
+
+            const isPathAllowed = (path?: string, groupName?: string): boolean => {
+                if (!path && !groupName) return false;
+                if (path === '/supplier/subscription') return false;
+                if (path === '/supplier/dashboard') return Boolean(perms.dashboard);
+                if (path === '/supplier/notifications') return Boolean(perms.notifications);
+                if (path === '/supplier/messages') return Boolean(perms.chat);
+                if (path === '/supplier/settings') return Boolean(perms.profile);
+                if (groupName === 'Quotes' || path?.startsWith('/supplier/quotes')) return Boolean(perms.quotes);
+                if (groupName === 'Order Management' || path?.startsWith('/supplier/orders')) return Boolean(perms.orders);
+                if (path === '/supplier/availability/routes') return Boolean(perms.service_areas);
+                if (path?.startsWith('/supplier/availability')) return Boolean(perms.drivers);
+                if (groupName === 'Team Management' || path?.startsWith('/supplier/team')) return Boolean(perms.team);
+                if (groupName === 'Finance' || path?.startsWith('/supplier/wallet') || path?.startsWith('/supplier/finance')) return Boolean(perms.finance);
+                return false;
+            };
+
+            const scopedItems: any[] = [];
+            rawNavItems.forEach((item: any) => {
+                if (item.group && Array.isArray(item.items)) {
+                    const allowedSubs = item.items.filter((sub: any) => isPathAllowed(sub.path, item.group));
+                    if (allowedSubs.length > 0) {
+                        scopedItems.push({ ...item, items: allowedSubs });
+                    }
+                    return;
+                }
+                if (isPathAllowed(item.path, item.group)) {
+                    scopedItems.push(item);
+                }
+            });
+            return scopedItems;
+        }
 
         if (currentUser.user_type === 'supplier' || currentUser.user_type === 'admin') {
             return rawNavItems;
@@ -78,7 +131,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         });
 
         return filtered;
-    }, [rawNavItems, currentUser]);
+    }, [rawNavItems, currentUser, permTick]);
 
     const handleLogout = () => {
         localStorage.removeItem(TOKEN_CONFIG.accessTokenKey);

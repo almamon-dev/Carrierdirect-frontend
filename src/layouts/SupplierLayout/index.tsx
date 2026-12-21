@@ -20,6 +20,8 @@ function getAuthUser() {
             company_name?: string;
             email?: string;
             user_type?: string;
+            supplier_access_mode?: string;
+            guest_supplier_permissions?: Record<string, boolean>;
             profile_picture?: string;
             is_compliance_verified?: boolean;
             is_verified?: boolean;
@@ -63,6 +65,26 @@ export default function SupplierLayout() {
         if (window.innerWidth < 1024) {
             setIsSidebarOpen(false);
         }
+    }, [location.pathname]);
+
+    useEffect(() => {
+        if (authUser?.supplier_access_mode !== 'shipment_scoped') return;
+
+        let cancelled = false;
+        apiClient.get('/user').then((res: any) => {
+            if (cancelled) return;
+            const freshUser = res?.data?.data || res?.data || res;
+            if (freshUser?.guest_supplier_permissions) {
+                const updated = { ...authUser, guest_supplier_permissions: freshUser.guest_supplier_permissions };
+                localStorage.setItem(TOKEN_CONFIG.userKey, JSON.stringify(updated));
+                setAuthUser(updated);
+                window.dispatchEvent(new Event('guest-permissions-updated'));
+            }
+        }).catch(() => {});
+
+        return () => {
+            cancelled = true;
+        };
     }, [location.pathname]);
 
     useEffect(() => {
