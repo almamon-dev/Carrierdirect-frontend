@@ -66,11 +66,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             const isPathAllowed = (path?: string, groupName?: string): boolean => {
                 if (!path && !groupName) return false;
                 if (path === '/supplier/subscription') return false;
-                if (path === '/supplier/dashboard') return Boolean(perms.dashboard);
+                if (path === '/supplier/dashboard') return false;
+                if (path === '/supplier/settings') return false;
+                if (path === '/supplier/orders/assign-driver') return false;
+                if (path === '/supplier/orders/pod') return false;
+                if (path === '/supplier/notifications') return false;
                 if (path === '/supplier/guest-invoice') return true;
-                if (path === '/supplier/notifications') return Boolean(perms.notifications);
                 if (path === '/supplier/messages') return Boolean(perms.chat);
-                if (path === '/supplier/settings') return Boolean(perms.profile);
                 if (groupName === 'Quotes' || path?.startsWith('/supplier/quotes')) return Boolean(perms.quotes);
                 if (groupName === 'Order Management' || path?.startsWith('/supplier/orders')) return Boolean(perms.orders);
                 if (path === '/supplier/availability/routes') return Boolean(perms.service_areas);

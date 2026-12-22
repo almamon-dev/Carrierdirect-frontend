@@ -2,8 +2,20 @@ import { useState, useEffect } from 'react';
 import apiClient from '@/lib/axios';
 import { TOKEN_CONFIG } from '@/config/auth';
 
+function isGuestScopedUser(): boolean {
+    try {
+        const rawUser = localStorage.getItem(TOKEN_CONFIG.userKey) || localStorage.getItem('carrierdirect_user_data') || localStorage.getItem('user') || '{}';
+        const u = JSON.parse(rawUser);
+        return u?.supplier_access_mode === 'shipment_scoped';
+    } catch {
+        return false;
+    }
+}
+
 export function useStripeConnectCheck() {
+    const isGuestScoped = isGuestScopedUser();
     const [isStripeConnected, setIsStripeConnected] = useState<boolean>(() => {
+        if (isGuestScoped) return true;
         try {
             const rawUser = localStorage.getItem(TOKEN_CONFIG.userKey) || localStorage.getItem('carrierdirect_user_data') || localStorage.getItem('user') || '{}';
             const u = JSON.parse(rawUser);
@@ -12,10 +24,15 @@ export function useStripeConnectCheck() {
             return true;
         }
     });
-    const [isCheckingConnect, setIsCheckingConnect] = useState<boolean>(true);
+    const [isCheckingConnect, setIsCheckingConnect] = useState<boolean>(() => !isGuestScoped);
     const [showConnectModal, setShowConnectModal] = useState<boolean>(false);
 
     useEffect(() => {
+        if (isGuestScoped) {
+            setIsStripeConnected(true);
+            setIsCheckingConnect(false);
+            return;
+        }
         const checkStatus = async () => {
             try {
                 const [stripeRes, dashRes] = await Promise.allSettled([

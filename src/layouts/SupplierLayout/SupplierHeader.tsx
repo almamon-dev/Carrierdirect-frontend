@@ -9,6 +9,7 @@ interface AuthUser {
     company_name?: string;
     email?: string;
     user_type?: string;
+    supplier_access_mode?: string;
     profile_picture?: string;
     is_compliance_verified?: boolean;
     is_verified?: boolean;
@@ -39,6 +40,8 @@ export const SupplierHeader: React.FC<SupplierHeaderProps> = ({
     onLogout,
     initials
 }) => {
+    const isGuestSupplier = authUser?.supplier_access_mode === 'shipment_scoped';
+
     return (
         <header className="h-16 bg-white/95 dark:bg-[#12161c]/95 backdrop-blur-xs border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between px-4 sm:px-5 z-50 relative shrink-0 transition-colors">
             <div className="flex items-center gap-3 sm:gap-3.5">
@@ -53,10 +56,15 @@ export const SupplierHeader: React.FC<SupplierHeaderProps> = ({
                     </svg>
                 </button>
 
-                <div className="hidden sm:flex items-center">
+                <div className="hidden sm:flex items-center gap-2">
                     <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200 capitalize tracking-wide leading-none">
                         {currentModuleLabel}
                     </span>
+                    {isGuestSupplier && (
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-50 dark:bg-[#ff4a1f]/15 text-[#ff4a1f] border border-orange-200/80 dark:border-[#ff4a1f]/30">
+                            Guest Carrier
+                        </span>
+                    )}
                 </div>
 
                 <button
@@ -115,25 +123,29 @@ export const SupplierHeader: React.FC<SupplierHeaderProps> = ({
                             </div>
 
                             <div className="p-1 space-y-0.5">
-                                <Link
-                                    to="/supplier/settings"
-                                    onClick={() => setIsProfileOpen(false)}
-                                    className="flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] transition-colors"
-                                >
-                                    <User size={14} className="text-slate-400" />
-                                    <span>My Account</span>
-                                </Link>
+                                {!isGuestSupplier && (
+                                    <>
+                                        <Link
+                                            to="/supplier/settings"
+                                            onClick={() => setIsProfileOpen(false)}
+                                            className="flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] transition-colors"
+                                        >
+                                            <User size={14} className="text-slate-400" />
+                                            <span>My Account</span>
+                                        </Link>
 
-                                <Link
-                                    to="/supplier/settings"
-                                    onClick={() => setIsProfileOpen(false)}
-                                    className="flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] transition-colors"
-                                >
-                                    <Settings size={14} className="text-slate-400" />
-                                    <span>Settings</span>
-                                </Link>
+                                        <Link
+                                            to="/supplier/settings"
+                                            onClick={() => setIsProfileOpen(false)}
+                                            className="flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] transition-colors"
+                                        >
+                                            <Settings size={14} className="text-slate-400" />
+                                            <span>Settings</span>
+                                        </Link>
 
-                                <div className="border-t border-slate-100 dark:border-slate-800 my-1" />
+                                        <div className="border-t border-slate-100 dark:border-slate-800 my-1" />
+                                    </>
+                                )}
 
                                 <button
                                     type="button"

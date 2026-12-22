@@ -86,6 +86,14 @@ export function getRoleDashboardUrl(userOrStr?: any): string {
     if (isDriverUser(user)) return '/driver/dashboard';
     if (isCustomerUser(user)) return '/customer/dashboard';
 
+    if (user.user_type === 'supplier' && user.supplier_access_mode === 'shipment_scoped') {
+        const perms = user.guest_supplier_permissions || { quotes: true, orders: true, chat: true };
+        if (perms.quotes) return '/supplier/quotes/requests';
+        if (perms.orders) return '/supplier/orders/active-jobs';
+        if (perms.chat) return '/supplier/messages';
+        return '/supplier/guest-invoice';
+    }
+
     // supplier / supplier_employee roles
     const roleSlug = String(
         user.role?.slug || 

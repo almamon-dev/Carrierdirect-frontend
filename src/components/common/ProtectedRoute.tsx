@@ -75,16 +75,21 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
                         service_areas: false,
                     };
                     const p = location.pathname;
-                    const fallbackPath = perms.chat ? '/supplier/messages' : (perms.dashboard ? '/supplier/dashboard' : '/supplier/quotes/requests');
+                    const fallbackPath = perms.quotes
+                        ? '/supplier/quotes/requests'
+                        : (perms.orders
+                            ? '/supplier/orders/active-jobs'
+                            : (perms.chat ? '/supplier/messages' : '/supplier/guest-invoice'));
 
                     const blocked =
                         p.startsWith('/supplier/subscription') ||
-                        (p === '/supplier/dashboard' && !perms.dashboard) ||
+                        p === '/supplier/dashboard' ||
+                        p.startsWith('/supplier/settings') ||
+                        p.startsWith('/supplier/orders/assign-driver') ||
                         (p.startsWith('/supplier/messages') && !perms.chat) ||
                         (p.startsWith('/supplier/quotes') && !perms.quotes) ||
                         (p.startsWith('/supplier/orders') && !perms.orders) ||
                         (p.startsWith('/supplier/notifications') && !perms.notifications) ||
-                        (p.startsWith('/supplier/settings') && !perms.profile) ||
                         (p.startsWith('/supplier/availability/routes') && !perms.service_areas) ||
                         (p.startsWith('/supplier/availability') && !p.startsWith('/supplier/availability/routes') && !perms.drivers) ||
                         (p.startsWith('/supplier/team') && !perms.team) ||

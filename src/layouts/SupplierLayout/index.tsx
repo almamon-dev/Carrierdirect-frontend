@@ -213,7 +213,7 @@ export default function SupplierLayout() {
                         isFullHeightChat ? 'overflow-hidden flex flex-col h-full' : 'overflow-y-auto overflow-x-hidden'
                     } bg-[#f8fafc] dark:bg-[#12161c] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]`}
                 >
-                    {authUser && authUser.is_compliance_verified === false && !isFullHeightChat && (
+                    {authUser && authUser.supplier_access_mode !== 'shipment_scoped' && authUser.is_compliance_verified === false && !isFullHeightChat && (
                         <SupplierComplianceBanner />
                     )}
 

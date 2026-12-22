@@ -1,18 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, Truck, Navigation, FileCheck, Star, UserCheck, MoreVertical, Copy, Check } from 'lucide-react';
+import { Eye, Navigation, FileCheck, Star, UserCheck, MoreVertical, Copy, Check, RefreshCw, Upload } from 'lucide-react';
 import { SupplierOrder, checkHasRealDriver } from '../../data/ordersData';
 
 interface ActiveJobRowActionsProps {
     row: SupplierOrder;
     onOpenRating: (target: { id: string; customer: string; route: string }) => void;
     navigate: (path: string, options?: any) => void;
+    isGuestSupplier?: boolean;
+    onOpenStatus?: (row: SupplierOrder) => void;
+    onOpenPodUpload?: (row: SupplierOrder) => void;
 }
 
 export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
     row,
     onOpenRating,
     navigate,
+    isGuestSupplier = false,
+    onOpenStatus,
+    onOpenPodUpload,
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0 });
@@ -55,7 +61,7 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
 
     return (
         <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-            {!isCompleted && (
+            {!isCompleted && !isGuestSupplier && (
                 <button
                     type="button"
                     onClick={() => navigate('/supplier/orders/assign-driver', { state: { selectedOrder: row } })}
@@ -65,6 +71,29 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
                     <UserCheck size={12} className="text-white shrink-0" />
                     <span>{hasDriver ? 'Reassign' : 'Assign'}</span>
                 </button>
+            )}
+
+            {!isCompleted && isGuestSupplier && (
+                <>
+                    <button
+                        type="button"
+                        onClick={() => onOpenStatus?.(row)}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-[4px] transition-all cursor-pointer whitespace-nowrap active:scale-95 bg-[#ff4a1f] hover:bg-[#e03e15] text-white shadow-2xs"
+                        title="Update Order Status"
+                    >
+                        <RefreshCw size={11} className="text-white shrink-0" />
+                        <span>Status</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => onOpenPodUpload?.(row)}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-[4px] transition-all cursor-pointer whitespace-nowrap active:scale-95 bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
+                        title="Upload Signed POD"
+                    >
+                        <Upload size={11} className="text-white shrink-0" />
+                        <span>POD</span>
+                    </button>
+                </>
             )}
 
             <button
@@ -100,7 +129,7 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
                             <span>View Job Details</span>
                         </button>
 
-                        {!isCompleted && (
+                        {!isCompleted && !isGuestSupplier && (
                             <button
                                 type="button"
                                 className="w-full text-left px-3.5 py-2 text-xs text-[#ff4a1f] hover:bg-orange-50 dark:hover:bg-[#ff4a1f]/10 flex items-center gap-2.5 transition-colors font-bold cursor-pointer"
@@ -111,6 +140,20 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
                             >
                                 <UserCheck size={14} className="text-[#ff4a1f] shrink-0" />
                                 <span>{hasDriver ? 'Reassign Driver' : 'Assign Driver'}</span>
+                            </button>
+                        )}
+
+                        {!isCompleted && isGuestSupplier && (
+                            <button
+                                type="button"
+                                className="w-full text-left px-3.5 py-2 text-xs text-[#ff4a1f] hover:bg-orange-50 dark:hover:bg-[#ff4a1f]/10 flex items-center gap-2.5 transition-colors font-bold cursor-pointer"
+                                onClick={() => {
+                                    handleClose();
+                                    onOpenStatus?.(row);
+                                }}
+                            >
+                                <RefreshCw size={14} className="text-[#ff4a1f] shrink-0" />
+                                <span>Update Status</span>
                             </button>
                         )}
 
@@ -131,7 +174,11 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
                             className="w-full text-left px-3.5 py-2 text-xs text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 flex items-center gap-2.5 transition-colors font-semibold cursor-pointer"
                             onClick={() => {
                                 handleClose();
-                                navigate(`/supplier/orders/pod`);
+                                if (isGuestSupplier && onOpenPodUpload) {
+                                    onOpenPodUpload(row);
+                                } else {
+                                    navigate(`/supplier/orders/pod`);
+                                }
                             }}
                         >
                             <FileCheck size={14} className="text-emerald-500 shrink-0" />

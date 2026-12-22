@@ -4,16 +4,41 @@ import EmptyState from '@/components/tables/empty-state';
 import Button from '@/components/ui/button';
 import Input from '@/components/ui/input';
 import Select from '@/components/ui/select';
+import { TOKEN_CONFIG } from '@/config/auth';
+import { toast } from '@/hooks/use-toast';
 import apiClient from '@/lib/axios';
 import { RefreshCw, RotateCcw, Truck } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { OrderStatusModal } from '../Details/components/OrderStatusModal';
+import { PODUploadModal } from '../POD/components/PODUploadModal';
+import { PODOrderItem } from '../POD/types';
+import { SupplierOrder } from '../data/ordersData';
 import { getActiveJobColumns } from './components/ActiveJobColumns';
 import { ActiveJobRowActions } from './components/ActiveJobRowActions';
 import { useActiveJobsState } from './hooks/useActiveJobsState';
 
+function checkIsGuestSupplier(): boolean {
+    try {
+        const raw =
+            localStorage.getItem(TOKEN_CONFIG.userKey) ||
+            localStorage.getItem('carrierdirect_user_data') ||
+            localStorage.getItem('user');
+        if (!raw) return false;
+        const user = JSON.parse(raw);
+        return user?.user_type === 'supplier' && user?.supplier_access_mode === 'shipment_scoped';
+    } catch {
+        return false;
+    }
+}
+
 export default function ActiveJobs() {
     const navigate = useNavigate();
+    const isGuestSupplier = checkIsGuestSupplier();
+    const [statusTarget, setStatusTarget] = useState<SupplierOrder | null>(null);
+    const [podTarget, setPodTarget] = useState<PODOrderItem | null>(null);
+    const [isPodSubmitting, setIsPodSubmitting] = useState(false);
+
     const {
         isLoading,
         isRefreshing,
@@ -35,12 +60,68 @@ export default function ActiveJobs() {
         tabCounts,
     } = useActiveJobsState();
 
-    const tabs = useMemo(() => [
-        { id: 'new', label: 'New Jobs', count: tabCounts.new_jobs },
-        { id: 'driver_assigned', label: 'Assigned', count: tabCounts.driver_assigned },
-        { id: 'unassigned', label: 'Unassigned', count: tabCounts.unassigned },
-        { id: 'in_transit', label: 'In Transit', count: tabCounts.in_transit },
-    ], [tabCounts]);
+    const tabs = useMemo(() => {
+        const allTabs = [
+            { id: 'new', label: 'New Jobs', count: tabCounts.new_jobs },
+            { id: 'driver_assigned', label: 'Assigned', count: tabCounts.driver_assigned },
+            { id: 'unassigned', label: 'Unassigned', count: tabCounts.unassigned },
+            { id: 'in_transit', label: 'In Transit', count: tabCounts.in_transit },
+        ];
+        if (isGuestSupplier) {
+            return allTabs.filter((t) => t.id === 'new' || t.id === 'in_transit');
+        }
+        return allTabs;
+    }, [tabCounts, isGuestSupplier]);
+
+    const handleUpdateOrderStatus = async (newStatus: string) => {
+        if (!statusTarget) return;
+        const cleanId = String(statusTarget.raw?.id || statusTarget.slug || statusTarget.id).replace('ORD-', '');
+        try {
+            await apiClient.patch(`/supplier/orders/${cleanId}/status`, { status: newStatus });
+            toast({ title: 'Status Updated', description: `Order status updated to ${newStatus.replace(/_/g, ' ')}.`, variant: 'success' });
+            setStatusTarget(null);
+            await fetchOrders(true);
+        } catch (err: any) {
+            toast({ title: 'Update Failed', description: err?.response?.data?.message || 'Could not update order status.', variant: 'destructive' });
+        }
+    };
+
+    const handleUploadPod = async (orderId: string | number, file: File): Promise<boolean> => {
+        setIsPodSubmitting(true);
+        try {
+            const formData = new FormData();
+            formData.append('proof', file);
+            const cleanId = String(orderId).replace('ORD-', '');
+            await apiClient.post(`/supplier/orders/${cleanId}/pod-reupload`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            toast({ title: 'POD Uploaded', description: 'Signed Proof of Delivery submitted successfully.', variant: 'success' });
+            await fetchOrders(true);
+            return true;
+        } catch (err: any) {
+            toast({ title: 'Upload Failed', description: err?.response?.data?.message || 'Could not upload POD.', variant: 'destructive' });
+            return false;
+        } finally {
+            setIsPodSubmitting(false);
+        }
+    };
+
+    const openPodModalForRow = (row: SupplierOrder) => {
+        setPodTarget({
+            id: row.raw?.id || row.id,
+            rawId: row.raw?.id,
+            slug: row.slug,
+            order_id: row.id,
+            order_no: row.id,
+            customer_name: row.customer,
+            pickup_city: row.pickup,
+            delivery_city: row.delivery,
+            route: `${row.pickup} → ${row.delivery}`,
+            vehicle: row.vehicle,
+            pod_status: row.podStatus || 'Not Uploaded',
+            has_pod: Boolean(row.podStatus && !row.podStatus.toLowerCase().includes('not')),
+        });
+    };
 
     const columns = useMemo(() => getActiveJobColumns(navigate), [navigate]);
 
@@ -53,7 +134,9 @@ export default function ActiveJobs() {
                         Active Jobs & Deliveries
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                        Monitor active deliveries, submit PODs, and assign fleet drivers.
+                        {isGuestSupplier
+                            ? 'Monitor active deliveries, update shipment status, and upload signed PODs.'
+                            : 'Monitor active deliveries, submit PODs, and assign fleet drivers.'}
                     </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -77,7 +160,7 @@ export default function ActiveJobs() {
                 searchPlaceholder="Search by Job ID, customer, route..."
                 hideViewToggle={false}
                 banner={
-                    activeFilterTab === 'unassigned' && tabCounts.unassigned > 0 ? (
+                    !isGuestSupplier && activeFilterTab === 'unassigned' && tabCounts.unassigned > 0 ? (
                         <div className="flex items-center gap-2.5 px-3 py-2 bg-[#fffbea] dark:bg-amber-950/25 border border-[#feedae] dark:border-amber-800/60 rounded-[4px] text-[12px] text-amber-900 dark:text-amber-200">
                             <svg className="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
@@ -98,9 +181,12 @@ export default function ActiveJobs() {
                         row={row}
                         onOpenRating={(target) => setRatingTarget(target)}
                         navigate={navigate}
+                        isGuestSupplier={isGuestSupplier}
+                        onOpenStatus={(r) => setStatusTarget(r)}
+                        onOpenPodUpload={openPodModalForRow}
                     />
                 )}
-                actionsColumnClassName="w-[140px] min-w-[135px] text-right pr-3"
+                actionsColumnClassName={isGuestSupplier ? "w-[185px] min-w-[175px] text-right pr-3" : "w-[140px] min-w-[135px] text-right pr-3"}
                 headerTabs={
                     <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto hide-scrollbar mb-[-1px]">
                         {tabs.map((tab) => {
@@ -210,6 +296,27 @@ export default function ActiveJobs() {
                             console.error('Failed to submit review:', err);
                         }
                     }}
+                />
+            )}
+
+            {statusTarget && (
+                <OrderStatusModal
+                    isOpen={Boolean(statusTarget)}
+                    orderId={String(statusTarget.id)}
+                    newStatus={String(statusTarget.status || 'confirmed')}
+                    onStatusChange={handleUpdateOrderStatus}
+                    onClose={() => setStatusTarget(null)}
+                />
+            )}
+
+            {podTarget && (
+                <PODUploadModal
+                    isOpen={Boolean(podTarget)}
+                    orders={[podTarget]}
+                    initialOrder={podTarget}
+                    isSubmitting={isPodSubmitting}
+                    onClose={() => setPodTarget(null)}
+                    onUpload={handleUploadPod}
                 />
             )}
         </div>
