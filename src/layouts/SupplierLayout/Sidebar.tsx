@@ -67,6 +67,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 if (!path && !groupName) return false;
                 if (path === '/supplier/subscription') return false;
                 if (path === '/supplier/dashboard') return Boolean(perms.dashboard);
+                if (path === '/supplier/guest-invoice') return true;
                 if (path === '/supplier/notifications') return Boolean(perms.notifications);
                 if (path === '/supplier/messages') return Boolean(perms.chat);
                 if (path === '/supplier/settings') return Boolean(perms.profile);
@@ -96,13 +97,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         }
 
         if (currentUser.user_type === 'supplier' || currentUser.user_type === 'admin') {
-            return rawNavItems;
+            return rawNavItems.filter((item: any) => !item.guestOnly);
         }
 
         const filtered: any[] = [];
 
         rawNavItems.forEach((item: any) => {
-            if (item.ownerOnly) return;
+            if (item.ownerOnly || item.guestOnly) return;
 
             if (item.group && Array.isArray(item.items)) {
                 const visibleSubItems = item.items.filter((sub: any) =>

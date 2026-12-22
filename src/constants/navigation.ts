@@ -126,6 +126,7 @@ export const navigationMap: Record<string, any[]> = {
             ]
         },
         { category: 'Main Menu', name: 'Subscription', path: '/supplier/subscription', icon: ShieldCheck, ownerOnly: true },
+        { category: 'Main Menu', name: 'Payment Invoice', path: '/supplier/guest-invoice', icon: Receipt, guestOnly: true },
         { category: 'Main Menu', name: 'Notifications', path: '/supplier/notifications', icon: Bell },
         { category: 'Main Menu', name: 'Messages', path: '/supplier/messages', icon: MessageSquare },
         { category: 'Main Menu', name: 'Settings', path: '/supplier/settings', icon: Settings, permission: 'settings.company_profile' },

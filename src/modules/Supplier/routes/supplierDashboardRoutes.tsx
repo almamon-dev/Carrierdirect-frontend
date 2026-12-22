@@ -8,11 +8,13 @@ const FinanceDashboard = lazy(() => import('../Dashboard/FinanceDashboard'));
 const OperationsDashboard = lazy(() => import('../Dashboard/OperationsDashboard'));
 const SalesDashboard = lazy(() => import('../Dashboard/SalesDashboard'));
 const SupportDashboard = lazy(() => import('../Dashboard/SupportDashboard'));
+const GuestInvoicePage = lazy(() => import('../GuestInvoice/GuestInvoicePage'));
 
 export const supplierDashboardRoutes: RouteObject[] = [
     { index: true, element: <Navigate to="/supplier/dashboard" replace /> },
     { path: '', element: <Navigate to="/supplier/dashboard" replace /> },
     { path: 'dashboard', element: <Dashboard /> },
+    { path: 'guest-invoice', element: <GuestInvoicePage /> },
     { 
         path: 'driver/dashboard', 
         element: (

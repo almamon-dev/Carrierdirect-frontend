@@ -90,7 +90,9 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
                         (p.startsWith('/supplier/team') && !perms.team) ||
                         ((p.startsWith('/supplier/wallet') || p.startsWith('/supplier/finance')) && !perms.finance);
 
-                    if (blocked && p !== fallbackPath) {
+                    if (p.startsWith('/supplier/guest-invoice')) {
+                        // Guest invoice is always allowed for shipment_scoped suppliers
+                    } else if (blocked && p !== fallbackPath) {
                         return <Navigate to={fallbackPath} replace />;
                     }
                 }
