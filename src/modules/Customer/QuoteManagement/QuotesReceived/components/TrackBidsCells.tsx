@@ -2,6 +2,7 @@ import React from 'react';
 import Skeleton from '@/components/ui/skeleton';
 import { encryptId } from '@/lib/encryption';
 import { ShieldCheck, Star } from 'lucide-react';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 import { StatusBadgeCell } from '../../CreateRequest/components/CreateRequestCells';
 import { getQuoteStatusInfo, QuotesReceivedStatusCell } from './quoteStatusHelpers';
 
@@ -52,6 +53,7 @@ export const TrackBidSupplierCell: React.FC<{ row: any }> = ({ row }) => {
                 </div>
             )}
             <span className="font-bold text-slate-900 dark:text-slate-100 text-[13px] " title={name}>{name}</span>
+            {Boolean(row.is_guest_supplier || row.supplier?.is_guest_supplier) && <GuestCarrierBadge />}
             {(row.supplier?.is_verified ?? true) && (
                 <span title="Verified Carrier" className="inline-flex items-center">
                     <ShieldCheck size={13} className="text-emerald-500 shrink-0" />

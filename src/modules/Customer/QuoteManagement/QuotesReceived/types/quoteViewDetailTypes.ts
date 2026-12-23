@@ -13,6 +13,8 @@ export interface QuoteSupplier {
     email?: string;
     profile_picture?: string | null;
     is_verified?: boolean;
+    is_guest_supplier?: boolean;
+    supplier_access_mode?: string;
     rating?: number | string;
     contact_name?: string;
     address?: string;
@@ -23,6 +25,7 @@ export interface QuoteSupplier {
 
 export interface QuoteData {
     id: number;
+    is_guest_supplier?: boolean;
     quote_id?: string;
     quote_request_id?: number;
     amount: string;

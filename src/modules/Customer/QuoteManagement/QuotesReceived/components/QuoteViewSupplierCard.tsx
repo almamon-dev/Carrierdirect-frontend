@@ -1,5 +1,6 @@
 import { ShieldCheck, Star } from 'lucide-react';
 import React from 'react';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 import { QuoteData } from '../hooks/useQuoteViewDetail';
 
 interface QuoteViewSupplierCardProps {
@@ -24,9 +25,12 @@ export const QuoteViewSupplierCard: React.FC<QuoteViewSupplierCardProps> = ({ qu
                     {(quote?.supplier_name || 'S').charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                        {quote?.supplier_name || quote.supplier?.company_name || quote.supplier?.name || 'Verified Carrier'}
-                    </h3>
+                    <div className="flex items-center gap-2 min-w-0">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                            {quote?.supplier_name || quote.supplier?.company_name || quote.supplier?.name || 'Verified Carrier'}
+                        </h3>
+                        {Boolean(quote?.is_guest_supplier || quote?.supplier?.is_guest_supplier) && <GuestCarrierBadge />}
+                    </div>
                     <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
                         <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
                             <Star size={13} className="text-amber-500 fill-amber-500" /> {quote?.rating !== undefined && quote?.rating !== null ? Number(quote.rating).toFixed(1) : (quote?.supplier?.rating !== undefined && quote?.supplier?.rating !== null ? Number(quote.supplier.rating).toFixed(1) : '0.0')} ★

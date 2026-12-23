@@ -1,4 +1,5 @@
 import { StandardRouteCell } from '@/components/common/StandardRouteCell';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 import { formatStandardAddress, formatStandardRoute, formatCompactRoute } from "@/utils/addressFormatter";
 import React from 'react';
 import { formatDisplayDate } from '@/lib/utils';
@@ -53,6 +54,7 @@ export const QuotesReceivedSupplierCell: React.FC<{ row: any }> = ({ row }) => {
       <span className="font-bold text-slate-900 dark:text-slate-100 text-[12px] whitespace-nowrap">
         {name}
       </span>
+      {Boolean(row.is_guest_supplier || row.supplier?.is_guest_supplier) && <GuestCarrierBadge />}
     </div>
   );
 };

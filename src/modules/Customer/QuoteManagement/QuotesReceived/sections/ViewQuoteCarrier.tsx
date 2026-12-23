@@ -1,5 +1,6 @@
 import React from 'react';
 import { Truck, ShieldCheck, Star, User, Building, MapPin, Mail, Phone } from 'lucide-react';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 import TabHeader from '@/components/ui/tab-header';
 import { ViewField, SectionHeader } from '@/modules/Customer/QuoteManagement/ViewRequest/components/ViewField';
 import { QuoteData } from '../types/quoteViewDetailTypes';
@@ -25,6 +26,7 @@ export const ViewQuoteCarrier: React.FC<ViewQuoteCarrierProps> = ({ quote }) => 
                     value={
                         <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-slate-100">
                             <span>{carrierName}</span>
+                            {Boolean(quote.is_guest_supplier || supplier.is_guest_supplier) && <GuestCarrierBadge />}
                             {isVerified && (
                                 <span title="Verified Carrier" className="inline-flex items-center text-emerald-500">
                                     <ShieldCheck size={14} />
