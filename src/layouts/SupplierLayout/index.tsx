@@ -22,6 +22,8 @@ function getAuthUser() {
             user_type?: string;
             supplier_access_mode?: string;
             scoped_quote_request_id?: number | null;
+            guest_access_fee_required?: boolean;
+            guest_invite_token?: string | null;
             guest_supplier_permissions?: Record<string, boolean>;
             profile_picture?: string;
             is_compliance_verified?: boolean;
@@ -80,6 +82,8 @@ export default function SupplierLayout() {
                     ...authUser,
                     supplier_access_mode: freshUser.supplier_access_mode ?? authUser.supplier_access_mode,
                     scoped_quote_request_id: freshUser.scoped_quote_request_id ?? authUser.scoped_quote_request_id,
+                    guest_access_fee_required: freshUser.guest_access_fee_required ?? authUser.guest_access_fee_required,
+                    guest_invite_token: freshUser.guest_invite_token ?? authUser.guest_invite_token,
                     guest_supplier_permissions: freshUser.guest_supplier_permissions ?? authUser.guest_supplier_permissions,
                 };
                 localStorage.setItem(TOKEN_CONFIG.userKey, JSON.stringify(updated));

@@ -137,7 +137,11 @@ export const useLoginForm = () => {
             }
 
             setTimeout(() => {
-                navigate(isProfileCompleted ? '/supplier/dashboard' : '/supplier/complete-profile');
+                if (userObj?.supplier_access_mode === 'shipment_scoped' && userObj?.guest_access_fee_required) {
+                    navigate('/supplier/guest-invoice');
+                } else {
+                    navigate(isProfileCompleted ? '/supplier/dashboard' : '/supplier/complete-profile');
+                }
             }, 1200);
             return;
         }

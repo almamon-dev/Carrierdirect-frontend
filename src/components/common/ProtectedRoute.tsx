@@ -62,6 +62,10 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
 
                 // Enforce admin-managed guest supplier module access on direct URL navigation
                 if (user.supplier_access_mode === 'shipment_scoped') {
+                    if (user.guest_access_fee_required && !location.pathname.startsWith('/supplier/guest-invoice')) {
+                        return <Navigate to="/supplier/guest-invoice" replace />;
+                    }
+
                     const perms = user.guest_supplier_permissions || {
                         chat: true,
                         quotes: true,
