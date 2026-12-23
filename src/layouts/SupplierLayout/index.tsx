@@ -10,6 +10,10 @@ import { TOKEN_CONFIG } from '@/config/auth';
 import apiClient from '@/lib/axios';
 import { ChatSkeletonLoader } from '@/modules/Supplier/QuoteManagement/Negotiation/Chat/components/ChatSkeletonLoader';
 import { RouteLoadingFallback } from '@/layouts/common/RouteLoadingFallback';
+import GuestInvoicePage from '@/modules/Supplier/GuestInvoice/GuestInvoicePage';
+import LogoBlack from '@/assets/Images/LogoBlack.png';
+import LogoWhite from '@/assets/Images/Logo.png';
+import { LogOut } from 'lucide-react';
 
 function getAuthUser() {
     try {
@@ -185,6 +189,32 @@ export default function SupplierLayout() {
     const isNegotiationChat =
         location.pathname.includes('/negotiation/conversation') ||
         location.pathname.includes('/negotiation/view');
+
+    if (authUser?.supplier_access_mode === 'shipment_scoped' && authUser?.guest_access_fee_required) {
+        return (
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0e1117] flex flex-col font-sans antialiased">
+                <header className="h-16 bg-white dark:bg-[#12161c] border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <img src={LogoBlack} alt="CarrierDirect" className="h-9 object-contain dark:hidden" />
+                        <img src={LogoWhite} alt="CarrierDirect" className="h-9 object-contain hidden dark:block" />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                        <LogOut className="w-3.5 h-3.5" />
+                        Log Out
+                    </button>
+                </header>
+                <main className="flex-1 flex items-start justify-center pt-6 sm:pt-10 px-4">
+                    <div className="w-full max-w-4xl">
+                        <GuestInvoicePage />
+                    </div>
+                </main>
+            </div>
+        );
+    }
 
     return (
         <div className="flex h-screen bg-[#f8fafc] dark:bg-[#12161c] overflow-hidden relative font-sans antialiased">
