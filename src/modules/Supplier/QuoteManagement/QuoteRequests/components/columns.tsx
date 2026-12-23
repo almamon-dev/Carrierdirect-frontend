@@ -40,7 +40,7 @@ export const getSupplierColumns = (navigate: (path: string) => void): Column<Quo
     {
         id: 'customer',
         label: 'Customer',
-        className: 'w-[24%] min-w-[180px]',
+        className: 'w-[18%] min-w-[150px]',
         sortable: true,
         render: (row) => <SupplierCustomerCell row={row} />,
         skeleton: () => (
@@ -53,7 +53,7 @@ export const getSupplierColumns = (navigate: (path: string) => void): Column<Quo
     {
         id: 'route',
         label: 'Route',
-        className: 'w-[42%] min-w-[320px]',
+        className: 'w-auto min-w-[300px]',
         render: (row) => <SupplierRouteCell row={row} />,
         skeleton: () => (
             <div className="flex flex-col gap-1 min-w-0 pr-1 min-h-[22px]">

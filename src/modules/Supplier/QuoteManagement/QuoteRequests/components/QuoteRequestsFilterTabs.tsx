@@ -39,10 +39,13 @@ export const QuoteRequestsFilterTabs: React.FC<QuoteRequestsFilterTabsProps> = (
         (requests || []).forEach((r: any) => {
             if (isRequestClosedOrBooked(r)) return;
 
+            const st = String(r.status || r.raw_status || "").toLowerCase().trim();
+            const isExp = Boolean(r.isExpired || r.is_expired || st === "expired");
+
             allCount++;
             if (isRequestQuoted(r)) {
                 quotedCount++;
-            } else {
+            } else if (!isExp) {
                 newCount++;
             }
         });
