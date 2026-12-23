@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import apiClient from '../../../../lib/axios';
+import { encryptId } from '@/lib/encryption';
 import authService from '../../../../services/authService';
 import { TOKEN_CONFIG } from '../../../../config/auth';
 import { getRoleDashboardUrl, isDriverUser } from '../../../../utils/roleDashboard';
@@ -138,7 +139,8 @@ export const useLoginForm = () => {
 
             setTimeout(() => {
                 if (userObj?.supplier_access_mode === 'shipment_scoped' && userObj?.guest_access_fee_required) {
-                    navigate('/supplier/guest-invoice');
+                    const encToken = encryptId(userObj?.guest_invite_token || userObj?.id);
+                    navigate(encToken ? `/supplier/guest-invoice/${encToken}` : '/supplier/guest-invoice');
                 } else {
                     navigate(isProfileCompleted ? '/supplier/dashboard' : '/supplier/complete-profile');
                 }

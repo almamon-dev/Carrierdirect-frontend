@@ -75,7 +75,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 if (path === '/supplier/orders/assign-driver') return false;
                 if (path === '/supplier/orders/pod') return false;
                 if (path === '/supplier/notifications') return false;
-                if (path === '/supplier/guest-invoice') return true;
+                if (path?.startsWith('/supplier/guest-invoice')) return true;
                 if (path === '/supplier/messages') return Boolean(perms.chat);
                 if (groupName === 'Quotes' || path?.startsWith('/supplier/quotes')) return Boolean(perms.quotes);
                 if (groupName === 'Order Management' || path?.startsWith('/supplier/orders')) return Boolean(perms.orders);

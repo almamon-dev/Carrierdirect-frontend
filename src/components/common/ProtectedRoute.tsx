@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { TOKEN_CONFIG } from '../../config/auth';
+import { encryptId } from '@/lib/encryption';
 import { getRoleDashboardUrl, getUserEffectiveRole } from '../../utils/roleDashboard';
 
 interface ProtectedRouteProps {
@@ -62,8 +63,15 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
 
                 // Enforce admin-managed guest supplier module access on direct URL navigation
                 if (user.supplier_access_mode === 'shipment_scoped') {
+                    const encToken = encryptId(user.guest_invite_token || user.id);
+                    const guestInvoicePath = encToken ? `/supplier/guest-invoice/${encToken}` : '/supplier/guest-invoice';
+
                     if (user.guest_access_fee_required && !location.pathname.startsWith('/supplier/guest-invoice')) {
-                        return <Navigate to="/supplier/guest-invoice" replace />;
+                        return <Navigate to={guestInvoicePath} replace />;
+                    }
+
+                    if (location.pathname === '/supplier/guest-invoice' && encToken) {
+                        return <Navigate to={guestInvoicePath} replace />;
                     }
 
                     const perms = user.guest_supplier_permissions || {
