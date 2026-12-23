@@ -56,15 +56,10 @@ export const SupplierHeader: React.FC<SupplierHeaderProps> = ({
                     </svg>
                 </button>
 
-                <div className="hidden sm:flex items-center gap-2">
+                <div className="hidden sm:flex items-center">
                     <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200 capitalize tracking-wide leading-none">
                         {currentModuleLabel}
                     </span>
-                    {isGuestSupplier && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-50 dark:bg-[#ff4a1f]/15 text-[#ff4a1f] border border-orange-200/80 dark:border-[#ff4a1f]/30">
-                            Guest Carrier
-                        </span>
-                    )}
                 </div>
 
                 <button

@@ -14,11 +14,10 @@ interface QuoteRequestsFilterTabsProps {
 export function isRequestClosedOrBooked(r: any): boolean {
     if (!r) return true;
     const st = String(r.status || r.raw_status || "").toLowerCase().trim();
-    const isExp = Boolean(r.isExpired || r.is_expired || st === "expired");
     const isComp = Boolean(r.isCompleted || st === "completed");
     const isBooked = Boolean(r.isBooked || st === "booked" || st === "won" || r.has_order);
     const isCancelled = st === "cancelled" || st === "closed";
-    return isExp || isComp || isBooked || isCancelled;
+    return isComp || isBooked || isCancelled;
 }
 
 export function isRequestQuoted(r: any): boolean {
