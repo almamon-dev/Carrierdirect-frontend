@@ -10,7 +10,7 @@ export const SupplierRequestIdCell: React.FC<{ row: QuoteRequest; onNavigate: (p
     const reqText = row.id ? (String(row.id).startsWith('REQ-') ? row.id : `REQ-${String(row.id).padStart(4, '0')}`) : 'REQ-0000';
     const rawId = String(row.rawId || row.slug || row.id).replace('REQ-', '').trim();
     return (
-        <div className="flex flex-col items-start gap-1 min-h-[26px]">
+        <div className="flex flex-col items-start gap-1">
             <button
                 type="button"
                 onClick={() => onNavigate(`/supplier/quotes/requests/${encryptId(rawId)}`)}

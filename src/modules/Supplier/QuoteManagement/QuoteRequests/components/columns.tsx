@@ -23,7 +23,7 @@ export const getSupplierColumns = (navigate: (path: string) => void): Column<Quo
                 <div className="flex flex-col justify-center min-h-[26px]">
                     <SupplierRequestIdCell row={row} onNavigate={navigate} />
                     {rawDate && (
-                        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1 leading-none whitespace-nowrap">
+                        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-0.5 leading-none whitespace-nowrap">
                             {formatDisplayDate(rawDate)}
                         </span>
                     )}
