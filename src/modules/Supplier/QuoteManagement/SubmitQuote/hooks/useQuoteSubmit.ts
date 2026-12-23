@@ -69,7 +69,7 @@ export const useQuoteSubmit = ({
             const rawUser = localStorage.getItem(TOKEN_CONFIG.userKey);
             if (rawUser) {
                 const u = JSON.parse(rawUser);
-                if (u && (u.user_type === 'supplier' || !u.user_type) && u.is_compliance_verified === false) {
+                if (u && u.supplier_access_mode !== 'shipment_scoped' && (u.user_type === 'supplier' || !u.user_type) && u.is_compliance_verified === false) {
                     if (setShowComplianceModal) {
                         setShowComplianceModal(true);
                         return;

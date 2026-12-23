@@ -1,6 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { TOKEN_CONFIG } from '@/config/auth';
 import { ShieldAlert, FileText, ArrowRight, X, Clock } from 'lucide-react';
 import Button from '@/components/ui/button';
 
@@ -20,6 +21,13 @@ export const CompliancePendingModal: React.FC<CompliancePendingModalProps> = ({
     const navigate = useNavigate();
 
     if (!isOpen) return null;
+
+    try {
+        const rawUser = localStorage.getItem(TOKEN_CONFIG.userKey);
+        if (rawUser && JSON.parse(rawUser)?.supplier_access_mode === 'shipment_scoped') {
+            return null;
+        }
+    } catch {}
 
     return createPortal(
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">

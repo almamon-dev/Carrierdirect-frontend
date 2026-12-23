@@ -1,23 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import apiClient from '@/lib/axios';
-import LogoBlack from '@/assets/Images/LogoBlack.png';
-import LogoWhite from '@/assets/Images/Logo.png';
+import { StatusBadge } from '@/components/common/StatusBadge';
 import {
     Download,
-    CheckCircle2,
-    Clock,
-    CreditCard,
-    MapPin,
     Loader2,
     ExternalLink,
-    Calendar,
-    Truck,
-    ShieldCheck,
     Building2,
+    ShieldCheck,
     Mail,
     Phone,
-    Receipt,
+    MapPin,
     Printer,
+    Truck,
 } from 'lucide-react';
 
 interface GuestInvoiceData {
@@ -120,8 +114,8 @@ export default function GuestInvoicePage() {
 
     if (loading) {
         return (
-            <div className="p-6 flex flex-col items-center justify-center min-h-[380px] text-slate-500 gap-3 text-sm">
-                <Loader2 className="w-6 h-6 animate-spin text-[#ff4a1f]" />
+            <div className="p-6 flex flex-col items-center justify-center min-h-[380px] text-slate-500 gap-2.5 text-xs">
+                <Loader2 className="w-5 h-5 animate-spin text-[#ff4a1f]" />
                 <span className="font-medium">Loading payment invoice...</span>
             </div>
         );
@@ -129,8 +123,8 @@ export default function GuestInvoicePage() {
 
     if (error && !invoice) {
         return (
-            <div className="p-6 max-w-4xl mx-auto">
-                <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 p-5 text-sm text-red-700 dark:text-red-300">
+            <div className="p-6 max-w-2xl mx-auto">
+                <div className="rounded-[2px] border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 p-4 text-xs text-red-700 dark:text-red-300">
                     {error}
                 </div>
             </div>
@@ -154,38 +148,35 @@ export default function GuestInvoicePage() {
         : null;
 
     return (
-        <div className="p-4 sm:p-6 md:p-8 max-w-4xl mx-auto space-y-5 font-sans antialiased">
-            {/* Top Action Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+        <div className="p-3 md:p-6 w-full mx-auto min-h-screen bg-slate-50/60 dark:bg-[#12161c] flex flex-col items-center font-sans antialiased pb-16">
+            {/* Action Header (matches InvoiceViewHeader layout) */}
+            <div className="w-full max-w-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 print:hidden">
                 <div>
-                    <div className="flex items-center gap-2">
-                        <Receipt className="w-5 h-5 text-[#ff4a1f]" />
-                        <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                            Payment &amp; Access Invoice
-                        </h1>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Official platform access fee invoice for your invited shipment.
+                    <h1 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        Payment &amp; Access Invoice
+                    </h1>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        One-off platform access fee invoice for Shipment #{invoice.shipment.id}
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
                     {!invoice.is_paid && (
                         <button
                             type="button"
                             onClick={handleCompletePayment}
                             disabled={paying}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
                         >
-                            {paying ? <Loader2 className="w-4 h-4 animate-spin" /> : <ExternalLink className="w-4 h-4" />}
-                            Pay Access Fee ({formattedAmount})
+                            {paying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ExternalLink className="w-3.5 h-3.5" />}
+                            Pay {formattedAmount}
                         </button>
                     )}
 
                     <button
                         type="button"
                         onClick={() => window.print()}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1b2027] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
                     >
                         <Printer className="w-3.5 h-3.5 text-slate-500" />
                         Print
@@ -195,7 +186,7 @@ export default function GuestInvoicePage() {
                         type="button"
                         onClick={handleDownloadPdf}
                         disabled={downloading}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#172B3F] hover:bg-[#1f3954] dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#172B3F] hover:bg-[#1e3750] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
                     >
                         {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                         Download PDF
@@ -204,197 +195,182 @@ export default function GuestInvoicePage() {
             </div>
 
             {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 px-4 py-2.5 text-xs text-red-700 dark:text-red-300">
+                <div className="w-full max-w-2xl mb-3 rounded-[2px] border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 px-3.5 py-2 text-xs text-red-700 dark:text-red-300">
                     {error}
                 </div>
             )}
 
-            {/* Main A4-Style Invoice Sheet */}
-            <div className="bg-white dark:bg-[#181c24] rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
-                {/* Brand Accent Top Strip */}
-                <div className="h-1.5 w-full bg-gradient-to-r from-[#172B3F] via-[#ff4a1f] to-[#172B3F]" />
-
-                {/* Invoice Header: Brand + Invoice Metadata */}
-                <div className="p-6 sm:p-8 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-start justify-between gap-6 bg-slate-50/40 dark:bg-[#141820]/60">
-                    <div className="space-y-3">
-                        <div>
-                            <img src={LogoBlack} alt="CarrierDirect" className="h-8 object-contain dark:hidden" />
-                            <img src={LogoWhite} alt="CarrierDirect" className="h-8 object-contain hidden dark:block" />
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5 leading-relaxed">
-                            <p className="font-semibold text-slate-700 dark:text-slate-300">CarrierDirect Logistics Platform</p>
-                            <p>One-Off Shipment Access &amp; Dispatch Billing</p>
-                            <p>support@carrierdirect.io</p>
-                        </div>
-                    </div>
-
-                    <div className="sm:text-right space-y-2.5">
-                        <div className="flex sm:justify-end items-center gap-2.5">
-                            <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Invoice</span>
-                            <span
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide border ${
-                                    invoice.is_paid
-                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
-                                        : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60'
-                                }`}
-                            >
-                                {invoice.is_paid ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                                {invoice.status}
+            {/* Invoice Paper Container (matches InvoiceView paper) */}
+            <div className="w-full max-w-2xl bg-white dark:bg-[#1b2027] shadow-sm rounded-[2px] border border-slate-200 dark:border-slate-800 border-t-[3px] border-t-[#FF5A1F] p-5 md:p-6 space-y-4">
+                {/* Paper Header (matches InvoicePaperDetails) */}
+                <div className="flex justify-between items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <div className="flex items-center gap-1.5 mb-1">
+                            <span className="text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                                Carrier<span className="text-[#FF5A1F]">Direct</span>
+                            </span>
+                            <span className="text-[9.5px] font-bold text-[#FF5A1F] uppercase tracking-wider bg-orange-50 dark:bg-[#FF5A1F]/15 px-1.5 py-0.5 rounded-[2px] border border-orange-200/80 dark:border-[#FF5A1F]/30 ml-1">
+                                Guest Access
                             </span>
                         </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5 leading-tight">
+                            <p className="font-semibold text-slate-700 dark:text-slate-300">CarrierDirect Logistics Tech</p>
+                            <p>One-Off Shipment Portal &amp; Dispatch Billing</p>
+                            <div className="flex items-center gap-2 pt-0.5 text-[10.5px] text-slate-500">
+                                <span className="flex items-center gap-0.5">
+                                    <Mail size={10} /> support@carrierdirect.io
+                                </span>
+                            </div>
+                        </div>
+                    </div>
 
-                        <p className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                            {invoice.invoice_number}
-                        </p>
+                    <div className="text-right space-y-1">
+                        <div>
+                            <span className="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 dark:bg-slate-800/80 px-2 py-0.5 rounded-[2px] border border-slate-200 dark:border-slate-700 inline-block">
+                                ACCESS INVOICE
+                            </span>
+                            <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight mt-1">
+                                {invoice.invoice_number}
+                            </h2>
+                        </div>
 
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-                            <p className="flex sm:justify-end items-center gap-1.5">
-                                <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                                <span>Issued: <strong className="text-slate-700 dark:text-slate-200">{issuedDate}</strong></span>
-                            </p>
+                        <div className="space-y-0.5 text-[11px]">
+                            <div className="flex justify-end gap-2 text-slate-600 dark:text-slate-400">
+                                <span className="font-normal text-slate-400">Shipment:</span>
+                                <span className="font-semibold text-slate-900 dark:text-slate-200">
+                                    #{invoice.shipment.id}
+                                </span>
+                            </div>
+                            <div className="flex justify-end gap-2 text-slate-600 dark:text-slate-400">
+                                <span className="font-normal text-slate-400">Issue Date:</span>
+                                <span className="font-semibold text-slate-900 dark:text-slate-200">{issuedDate}</span>
+                            </div>
                             {paidDate && (
-                                <p className="flex sm:justify-end items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                                    <CheckCircle2 className="w-3.5 h-3.5" />
-                                    <span>Paid: <strong>{paidDate}</strong></span>
-                                </p>
+                                <div className="flex justify-end gap-2 text-slate-600 dark:text-slate-400">
+                                    <span className="font-normal text-slate-400">Paid Date:</span>
+                                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">{paidDate}</span>
+                                </div>
                             )}
-                            <p className="flex sm:justify-end items-center gap-1.5">
-                                <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-                                <span>Method: <strong className="text-slate-700 dark:text-slate-200">{invoice.payment_method}</strong></span>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Billed To & Shipment Reference Cards */}
-                <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-5 border-b border-slate-200/80 dark:border-slate-800">
-                    {/* Billed To */}
-                    <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-[#141820]/50 p-4 space-y-2">
-                        <p className="text-[10.5px] uppercase tracking-wider font-bold text-slate-400 flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-[#ff4a1f]" />
-                            Billed To (Guest Carrier)
-                        </p>
-                        <div className="space-y-1 text-xs">
-                            <p className="font-bold text-slate-900 dark:text-white text-sm">
-                                {invoice.billed_to.company || invoice.billed_to.name}
-                            </p>
-                            {invoice.billed_to.company && (
-                                <p className="text-slate-700 dark:text-slate-300 font-medium">{invoice.billed_to.name}</p>
-                            )}
-                            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                <span>{invoice.billed_to.email}</span>
-                            </p>
-                            {invoice.billed_to.phone && (
-                                <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                                    <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                    <span>{invoice.billed_to.phone}</span>
-                                </p>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Shipment Reference */}
-                    <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-[#141820]/50 p-4 space-y-2">
-                        <p className="text-[10.5px] uppercase tracking-wider font-bold text-slate-400 flex items-center gap-1.5">
-                            <Truck className="w-3.5 h-3.5 text-[#ff4a1f]" />
-                            Shipment Reference
-                        </p>
-                        <div className="space-y-1.5 text-xs">
-                            <p className="font-bold text-slate-900 dark:text-white text-sm">
-                                Shipment #{invoice.shipment.id}
-                                {invoice.shipment.title ? ` — ${invoice.shipment.title}` : ''}
-                            </p>
-                            <p className="text-slate-700 dark:text-slate-300 flex items-start gap-1.5 leading-snug">
-                                <MapPin className="w-3.5 h-3.5 text-[#ff4a1f] shrink-0 mt-0.5" />
-                                <span>
-                                    {invoice.shipment.pickup_address || 'Origin'} → {invoice.shipment.delivery_address || 'Destination'}
-                                </span>
-                            </p>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
-                                <span>Invited by: <strong className="text-slate-700 dark:text-slate-300">{invoice.customer.name}</strong></span>
-                                {invoice.shipment.pickup_date && (
-                                    <span>Pickup: <strong className="text-slate-700 dark:text-slate-300">{invoice.shipment.pickup_date}</strong></span>
-                                )}
-                                {invoice.shipment.vehicle_type && (
-                                    <span>Vehicle: <strong className="text-slate-700 dark:text-slate-300">{invoice.shipment.vehicle_type}</strong></span>
-                                )}
+                            <div className="flex justify-end gap-2 items-center pt-0.5">
+                                <span className="font-normal text-slate-400">Status:</span>
+                                <StatusBadge status={invoice.is_paid ? 'Paid' : 'Pending'} label={invoice.status} />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Itemized Table & Summary */}
-                <div className="p-6 sm:p-8 space-y-5">
-                    <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
-                        <table className="w-full text-left text-xs border-collapse">
-                            <thead className="bg-[#172B3F] text-white text-[11px] uppercase tracking-wider">
-                                <tr>
-                                    <th className="py-3 px-4 w-10 text-center font-semibold">#</th>
-                                    <th className="py-3 px-4 font-semibold">Description</th>
-                                    <th className="py-3 px-4 text-center w-20 font-semibold">Qty</th>
-                                    <th className="py-3 px-4 text-right w-28 font-semibold">Unit Price</th>
-                                    <th className="py-3 px-4 text-right w-32 font-semibold">Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-[#181c24]">
-                                <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
-                                    <td className="py-4 px-4 text-center text-slate-400 font-semibold">1</td>
-                                    <td className="py-4 px-4">
-                                        <p className="font-bold text-slate-900 dark:text-slate-100">
-                                            One-Off Platform Access Fee (Shipment #{invoice.shipment.id})
-                                        </p>
-                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                            Single-shipment portal access, live messaging, quote submission &amp; POD management
-                                        </p>
-                                    </td>
-                                    <td className="py-4 px-4 text-center text-slate-600 dark:text-slate-300 font-semibold">1</td>
-                                    <td className="py-4 px-4 text-right text-slate-600 dark:text-slate-300 font-medium">
-                                        {formattedAmount}
-                                    </td>
-                                    <td className="py-4 px-4 text-right font-bold text-slate-900 dark:text-white">
-                                        {formattedAmount}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                {/* Billed To & Settlement / Shipment Info Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                    <div className="bg-slate-50/80 dark:bg-slate-800/40 p-3 rounded-[2px] border border-slate-200/80 dark:border-slate-800 space-y-0.5">
+                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 mb-1">
+                            <Building2 size={12} className="text-[#FF5A1F]" /> Billed To (Guest Carrier)
+                        </span>
+                        <p className="font-bold text-slate-900 dark:text-slate-100 text-xs">
+                            {invoice.billed_to.company || invoice.billed_to.name}
+                        </p>
+                        {invoice.billed_to.company && (
+                            <p className="text-slate-600 dark:text-slate-300">Attn: {invoice.billed_to.name}</p>
+                        )}
+                        <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                            <Mail size={10} className="shrink-0" /> {invoice.billed_to.email}
+                        </p>
+                        {invoice.billed_to.phone && (
+                            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                                <Phone size={10} className="shrink-0" /> {invoice.billed_to.phone}
+                            </p>
+                        )}
                     </div>
 
-                    {/* Totals Box */}
-                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-                            {invoice.stripe_session_id && (
-                                <p className="font-mono text-[10.5px] bg-slate-100 dark:bg-slate-800/70 px-2.5 py-1 rounded inline-block text-slate-600 dark:text-slate-300">
-                                    Transaction Ref: {invoice.stripe_session_id}
-                                </p>
-                            )}
-                            <p className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                                <span>Verified electronic invoice issued by CarrierDirect.</span>
+                    <div className="bg-slate-50/80 dark:bg-slate-800/40 p-3 rounded-[2px] border border-slate-200/80 dark:border-slate-800 space-y-0.5">
+                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 mb-1">
+                            <Truck size={12} className="text-[#FF5A1F]" /> Shipment &amp; Payment Details
+                        </span>
+                        <p className="font-bold text-slate-900 dark:text-slate-100">
+                            {invoice.shipment.title || `Shipment #${invoice.shipment.id}`}
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 flex items-start gap-1 leading-snug">
+                            <MapPin size={10} className="text-[#FF5A1F] shrink-0 mt-0.5" />
+                            <span>
+                                {invoice.shipment.pickup_address || 'Origin'} → {invoice.shipment.delivery_address || 'Destination'}
+                            </span>
+                        </p>
+                        <p className="text-slate-500 dark:text-slate-400">
+                            Invited by: {invoice.customer.name}
+                            {invoice.shipment.pickup_date ? ` • Pickup: ${invoice.shipment.pickup_date}` : ''}
+                        </p>
+                        <p className="text-slate-500 dark:text-slate-400">
+                            Method: <span className="font-semibold text-slate-700 dark:text-slate-200">{invoice.payment_method}</span>
+                        </p>
+                        {invoice.stripe_session_id && (
+                            <p className="text-[10px] text-slate-400 font-mono truncate">
+                                Ref: {invoice.stripe_session_id}
                             </p>
-                        </div>
+                        )}
+                    </div>
+                </div>
 
-                        <div className="w-full sm:w-72 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-2 text-xs">
-                            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                                <span>Subtotal</span>
-                                <span className="font-semibold text-slate-900 dark:text-slate-100">{formattedAmount}</span>
-                            </div>
-                            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                                <span>Amount Paid</span>
-                                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                                    {invoice.is_paid ? formattedAmount : `${invoice.currency} 0.00`}
-                                </span>
-                            </div>
-                            <div className="flex justify-between items-baseline pt-2 border-t border-slate-200 dark:border-slate-700">
-                                <span className="font-bold text-slate-900 dark:text-white text-sm">
-                                    {invoice.is_paid ? 'Total Paid' : 'Amount Due'}
-                                </span>
-                                <span className="font-extrabold text-lg text-[#ff4a1f]">
+                {/* Items Table (matches InvoiceItemsAndTotals) */}
+                <div className="rounded-[2px] border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+                    <table className="w-full text-[11px] text-left border-collapse">
+                        <thead className="bg-[#172B3F] text-white">
+                            <tr>
+                                <th className="py-2.5 px-3 w-10 text-center font-medium">#</th>
+                                <th className="py-2.5 px-3 text-left font-medium">Description</th>
+                                <th className="py-2.5 px-3 text-center w-16 font-medium">Qty</th>
+                                <th className="py-2.5 px-3 text-right w-24 font-medium">Unit Price</th>
+                                <th className="py-2.5 px-3 text-right w-28 font-medium">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-[#1b2027]">
+                            <tr className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                                <td className="py-3 px-3 text-center text-slate-400 font-semibold">1</td>
+                                <td className="py-3 px-3 text-left">
+                                    <p className="font-bold text-slate-900 dark:text-slate-100">
+                                        One-Off Platform Access Fee (Shipment #{invoice.shipment.id})
+                                    </p>
+                                    <p className="text-[10px] text-slate-500 font-normal mt-0.5">
+                                        Single-shipment portal access, quote submission, live chat &amp; POD management
+                                    </p>
+                                </td>
+                                <td className="py-3 px-3 text-center text-slate-600 dark:text-slate-400 font-semibold">1</td>
+                                <td className="py-3 px-3 text-right text-slate-600 dark:text-slate-400">{formattedAmount}</td>
+                                <td className="py-3 px-3 text-right font-bold text-slate-900 dark:text-slate-100">
                                     {formattedAmount}
-                                </span>
-                            </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Highlighted Totals Box (matches InvoiceItemsAndTotals) */}
+                <div className="flex justify-end">
+                    <div className="w-full sm:w-64 space-y-1.5 text-[11px] bg-orange-50/40 dark:bg-slate-800/50 p-3 rounded-[2px] border border-orange-200/70 dark:border-slate-700">
+                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                            <span>Subtotal:</span>
+                            <span className="font-semibold text-slate-900 dark:text-slate-100">{formattedAmount}</span>
+                        </div>
+                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                            <span>Amount Paid:</span>
+                            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                {invoice.is_paid ? formattedAmount : `${invoice.currency} 0.00`}
+                            </span>
+                        </div>
+                        <div className="flex justify-between items-baseline pt-1.5 border-t border-orange-200/60 dark:border-slate-700">
+                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                {invoice.is_paid ? 'Total Paid:' : 'Total Amount:'}
+                            </span>
+                            <span className="text-base font-extrabold text-[#ff4a1f]">{formattedAmount}</span>
                         </div>
                     </div>
+                </div>
+
+                {/* Footer (matches InvoiceItemsAndTotals) */}
+                <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10.5px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 font-medium">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Digitally Signed &amp; Issued by CarrierDirect SaaS Billing Engine</span>
+                    </div>
+                    <p className="text-slate-400">Questions? Contact support@carrierdirect.io</p>
                 </div>
             </div>
         </div>
