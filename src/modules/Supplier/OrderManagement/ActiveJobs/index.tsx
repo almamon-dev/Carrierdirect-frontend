@@ -62,13 +62,14 @@ export default function ActiveJobs() {
 
     const tabs = useMemo(() => {
         const allTabs = [
+            { id: 'all', label: 'All Active', count: tabCounts.all },
             { id: 'new', label: 'New Jobs', count: tabCounts.new_jobs },
             { id: 'driver_assigned', label: 'Assigned', count: tabCounts.driver_assigned },
             { id: 'unassigned', label: 'Unassigned', count: tabCounts.unassigned },
             { id: 'in_transit', label: 'In Transit', count: tabCounts.in_transit },
         ];
         if (isGuestSupplier) {
-            return allTabs.filter((t) => t.id === 'new' || t.id === 'in_transit');
+            return allTabs.filter((t) => t.id === 'all' || t.id === 'new' || t.id === 'driver_assigned' || t.id === 'in_transit');
         }
         return allTabs;
     }, [tabCounts, isGuestSupplier]);

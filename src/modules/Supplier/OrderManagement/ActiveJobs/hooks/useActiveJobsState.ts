@@ -48,11 +48,22 @@ export const isOrderInTransit = (job: SupplierOrder): boolean => {
 
 export const isOrderDriverAssigned = (job: SupplierOrder): boolean => {
     if (isOrderInTransit(job) || isOrderCompleted(job)) return false;
-    return checkHasRealDriver(job);
+    const st = String(job.status || '').toLowerCase().trim();
+    const rawSt = String((job as any).status_raw || '').toLowerCase().trim();
+    const hasAssignedStatus =
+        st === 'driver_assigned' ||
+        st === 'driver assigned' ||
+        st === 'assigned' ||
+        st === 'dispatched' ||
+        rawSt === 'driver_assigned' ||
+        rawSt === 'driver assigned' ||
+        rawSt === 'assigned' ||
+        rawSt === 'dispatched';
+    return hasAssignedStatus || checkHasRealDriver(job);
 };
 
 export const isOrderUnassigned = (job: SupplierOrder): boolean => {
-    return !isOrderCompleted(job) && !isOrderInTransit(job) && !checkHasRealDriver(job);
+    return !isOrderCompleted(job) && !isOrderInTransit(job) && !isOrderDriverAssigned(job);
 };
 
 export const isOrderNew = (job: SupplierOrder): boolean => {
@@ -65,7 +76,7 @@ export const useActiveJobsState = () => {
     const [orders, setOrders] = useState<SupplierOrder[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-    const [activeFilterTab, setActiveFilterTab] = useState<string>('new');
+    const [activeFilterTab, setActiveFilterTab] = useState<string>('all');
 
     const [statusFilter, setStatusFilter] = useState<string>('all');
     const [vehicleFilter, setVehicleFilter] = useState<string>('all');
