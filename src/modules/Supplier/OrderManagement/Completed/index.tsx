@@ -8,9 +8,20 @@ import { SupplierOrderItem } from '../ActiveJobs/types';
 import { getOrderColumns } from '../ActiveJobs/components/columns';
 import { OrderRowActions } from '../ActiveJobs/components/OrderRowActions';
 import { apiClient } from '@/lib/axios';
+import { TOKEN_CONFIG } from '@/config/auth';
 
 export default function CompletedOrders() {
     const navigate = useNavigate();
+    const isGuestSupplier = (() => {
+        try {
+            const raw = localStorage.getItem(TOKEN_CONFIG.userKey) || localStorage.getItem('user');
+            if (!raw) return false;
+            const u = JSON.parse(raw);
+            return u?.user_type === 'supplier' && u?.supplier_access_mode === 'shipment_scoped';
+        } catch {
+            return false;
+        }
+    })();
     const [orders, setOrders] = useState<SupplierOrderItem[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
@@ -54,7 +65,7 @@ export default function CompletedOrders() {
         });
     }, [orders]);
 
-    const columns = useMemo(() => getOrderColumns(navigate), [navigate]);
+    const columns = useMemo(() => getOrderColumns(navigate, isGuestSupplier), [navigate, isGuestSupplier]);
 
     return (
         <div className="p-4 md:p-6 space-y-4 max-w-[1600px] mx-auto animate-in fade-in duration-300">

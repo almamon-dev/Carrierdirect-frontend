@@ -13,8 +13,10 @@ import {
 } from './orderColumnRenderers';
 
 export const getOrderColumns = (
-    navigate: (path: string) => void
-): Column<SupplierOrderItem>[] => [
+    navigate: (path: string) => void,
+    isGuestSupplier = false
+): Column<SupplierOrderItem>[] => {
+    const cols: Column<SupplierOrderItem>[] = [
     {
         id: 'order_id',
         label: 'Order ID',
@@ -261,6 +263,8 @@ export const getOrderColumns = (
             </div>
         ),
     },
-];
+    ];
+    return isGuestSupplier ? cols.filter((c) => c.id !== 'driver') : cols;
+};
 
 export default getOrderColumns;
