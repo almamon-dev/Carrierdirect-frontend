@@ -367,7 +367,7 @@ export const getActiveJobColumns = (
         ),
     },
     ];
-    return isGuestSupplier ? cols.filter((c) => c.id !== 'driver') : cols;
+    return isGuestSupplier ? cols.filter((c) => c.id !== 'assigned_drivers' && c.id !== 'driver') : cols;
 };
 
 export default getActiveJobColumns;
