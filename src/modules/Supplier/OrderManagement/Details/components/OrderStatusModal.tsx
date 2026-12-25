@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Button from '@/components/ui/button';
 import { X, RefreshCw, Loader2, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { TOKEN_CONFIG } from '@/config/auth';
 
 interface OrderStatusModalProps {
     isOpen: boolean;
@@ -55,6 +56,19 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
     onStatusChange,
     onClose,
 }) => {
+    const isGuestSupplier = (() => {
+        try {
+            const raw = localStorage.getItem(TOKEN_CONFIG.userKey) || localStorage.getItem('user');
+            if (!raw) return false;
+            const u = JSON.parse(raw);
+            return u?.user_type === 'supplier' && u?.supplier_access_mode === 'shipment_scoped';
+        } catch {
+            return false;
+        }
+    })();
+
+    const visibleSteps = isGuestSupplier ? STEPS.filter((s) => s.id !== 'driver_assigned') : STEPS;
+
     const normalizedCurrent = normalizeStatusToStepId(newStatus);
     const [selectedStatus, setSelectedStatus] = useState<string>(normalizedCurrent);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -99,7 +113,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
 
                 {/* Step Buttons */}
                 <div className="space-y-1.5 max-h-[380px] overflow-y-auto pr-0.5">
-                    {STEPS.map((step, idx) => {
+                    {visibleSteps.map((step, idx) => {
                         const isCurrent = step.id === normalizedCurrent;
                         const isPastCompleted = currentIdx > -1 && idx < currentIdx;
                         const isSelectedNew = selectedStatus === step.id && !isCurrent;

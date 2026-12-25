@@ -38,6 +38,7 @@ import { useSupplierOrderDetails } from './hooks/useSupplierOrderDetails';
 import SupplierDocumentsTab from './components/SupplierDocumentsTab';
 import SupplierPayoutStatusCard from './components/SupplierPayoutStatusCard';
 import { formatLocationName, formatVehiclePlate } from './utils/supplierOrderTrackUtils';
+import { TOKEN_CONFIG } from '@/config/auth';
 
 export type SupplierOrderDetailsTab =
     | 'overview'
@@ -66,11 +67,24 @@ export default function OrderDetails() {
         refetch,
     } = useSupplierOrderDetails();
 
+    const isGuestSupplier = (() => {
+        try {
+            const raw = localStorage.getItem(TOKEN_CONFIG.userKey) || localStorage.getItem('user');
+            if (!raw) return false;
+            const u = JSON.parse(raw);
+            return u?.user_type === 'supplier' && u?.supplier_access_mode === 'shipment_scoped';
+        } catch {
+            return false;
+        }
+    })();
+
     const [searchParams, setSearchParams] = useSearchParams();
     const rawTab = searchParams.get('tab');
     const normalizedTabParam: SupplierOrderDetailsTab | null =
         rawTab === 'subcontractor_costs' ? 'drivers' : (rawTab as SupplierOrderDetailsTab | null);
-    const [activeTab, setActiveTab] = useState<SupplierOrderDetailsTab>(normalizedTabParam || 'overview');
+    const [activeTab, setActiveTab] = useState<SupplierOrderDetailsTab>(
+        isGuestSupplier && normalizedTabParam === 'drivers' ? 'overview' : (normalizedTabParam || 'overview')
+    );
 
     useEffect(() => {
         if (normalizedTabParam && normalizedTabParam !== activeTab) {
@@ -406,40 +420,42 @@ export default function OrderDetails() {
                     <span>Overview</span>
                 </button>
 
-                <button
-                    type="button"
-                    onClick={() => handleTabChange('drivers')}
-                    className={`px-3 py-2 border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${activeTab === 'drivers'
-                        ? 'border-[#ff4a1f] text-[#ff4a1f]'
-                        : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                        }`}
-                >
-                    <Truck size={13} />
-                    <span>Drivers</span>
-                    {(order.has_emergency || dynamicLegs.some((l: any) => l.emergency_status === 'reported' || l.status === 'emergency_hold' || l.status === 'reassignment_required')) ? (
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-red-50 text-[#cf222e] dark:bg-red-950/50 dark:text-red-400 border border-red-200 dark:border-red-900/50">
-                            Emergency
-                        </span>
-                    ) : hasDriver ? (
-                        isRelay ? (
-                            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-300">
-                                Relay ({dynamicLegs.length || 2})
+                {!isGuestSupplier && (
+                    <button
+                        type="button"
+                        onClick={() => handleTabChange('drivers')}
+                        className={`px-3 py-2 border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${activeTab === 'drivers'
+                            ? 'border-[#ff4a1f] text-[#ff4a1f]'
+                            : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                            }`}
+                    >
+                        <Truck size={13} />
+                        <span>Drivers</span>
+                        {(order.has_emergency || dynamicLegs.some((l: any) => l.emergency_status === 'reported' || l.status === 'emergency_hold' || l.status === 'reassignment_required')) ? (
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-medium bg-red-50 text-[#cf222e] dark:bg-red-950/50 dark:text-red-400 border border-red-200 dark:border-red-900/50">
+                                Emergency
                             </span>
-                        ) : effectiveDriver.driverType === 'subcontractor' ? (
-                            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
-                                Subcontractor
-                            </span>
+                        ) : hasDriver ? (
+                            isRelay ? (
+                                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-300">
+                                    Relay ({dynamicLegs.length || 2})
+                                </span>
+                            ) : effectiveDriver.driverType === 'subcontractor' ? (
+                                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                                    Subcontractor
+                                </span>
+                            ) : (
+                                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                                    1
+                                </span>
+                            )
                         ) : (
-                            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
-                                1
+                            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+                                Unassigned
                             </span>
-                        )
-                    ) : (
-                        <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
-                            Unassigned
-                        </span>
-                    )}
-                </button>
+                        )}
+                    </button>
+                )}
 
                 <button
                     type="button"
@@ -484,7 +500,7 @@ export default function OrderDetails() {
             )}
 
             {/* TAB CONTENT: 2. DRIVERS */}
-            {activeTab === 'drivers' && (
+            {!isGuestSupplier && activeTab === 'drivers' && (
                 <div className="bg-white dark:bg-[#1e2329] border border-slate-200 dark:border-slate-800 rounded-[4px] p-5 shadow-2xs space-y-4">
                     {/* Header Bar */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 gap-3">

@@ -63,8 +63,10 @@ export const resolveRowDrivers = (row: SupplierOrder): AssignedDriverItem[] => {
 };
 
 export const getActiveJobColumns = (
-    navigate: (path: string) => void
-): Column<SupplierOrder>[] => [
+    navigate: (path: string) => void,
+    isGuestSupplier = false
+): Column<SupplierOrder>[] => {
+    const cols: Column<SupplierOrder>[] = [
     {
         id: 'id',
         label: 'Job ID',
@@ -364,6 +366,8 @@ export const getActiveJobColumns = (
             </div>
         ),
     },
-];
+    ];
+    return isGuestSupplier ? cols.filter((c) => c.id !== 'driver') : cols;
+};
 
 export default getActiveJobColumns;

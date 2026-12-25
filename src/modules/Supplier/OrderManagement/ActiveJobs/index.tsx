@@ -69,7 +69,7 @@ export default function ActiveJobs() {
             { id: 'in_transit', label: 'In Transit', count: tabCounts.in_transit },
         ];
         if (isGuestSupplier) {
-            return allTabs.filter((t) => t.id === 'all' || t.id === 'new' || t.id === 'driver_assigned' || t.id === 'in_transit');
+            return allTabs.filter((t) => t.id === 'all' || t.id === 'new' || t.id === 'in_transit');
         }
         return allTabs;
     }, [tabCounts, isGuestSupplier]);
@@ -124,7 +124,7 @@ export default function ActiveJobs() {
         });
     };
 
-    const columns = useMemo(() => getActiveJobColumns(navigate), [navigate]);
+    const columns = useMemo(() => getActiveJobColumns(navigate, isGuestSupplier), [navigate, isGuestSupplier]);
 
     return (
         <div className="p-3 sm:p-4 md:p-6 w-full mx-auto space-y-4 sm:space-y-5 min-h-screen font-sans antialiased bg-[#f8fafc] dark:bg-[#12161c]">
