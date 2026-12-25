@@ -10,8 +10,10 @@ import Skeleton from '@/components/ui/skeleton';
 
 export const getPODColumns = (
     navigate: (path: string) => void,
-    onPreviewPOD: (order: PODOrderItem) => void
-): Column<PODOrderItem>[] => [
+    onPreviewPOD: (order: PODOrderItem) => void,
+    isGuestSupplier = false
+): Column<PODOrderItem>[] => {
+    const cols: Column<PODOrderItem>[] = [
     {
         id: 'order_id',
         label: 'Order ID',
@@ -346,6 +348,8 @@ export const getPODColumns = (
             </div>
         ),
     },
-];
+    ];
+    return isGuestSupplier ? cols.filter((c) => c.id !== 'driver') : cols;
+};
 
 export default getPODColumns;

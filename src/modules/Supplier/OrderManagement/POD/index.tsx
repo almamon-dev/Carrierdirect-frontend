@@ -15,10 +15,21 @@ import { PODRowActions } from './components/PODRowActions';
 import { PODPreviewModal } from './components/PODPreviewModal';
 import { PODUploadModal } from './components/PODUploadModal';
 import { useExportModalStore } from '@/stores/useExportModalStore';
+import { TOKEN_CONFIG } from '@/config/auth';
 
 
 export default function PODManagement() {
     const navigate = useNavigate();
+    const isGuestSupplier = (() => {
+        try {
+            const raw = localStorage.getItem(TOKEN_CONFIG.userKey) || localStorage.getItem('user');
+            if (!raw) return false;
+            const u = JSON.parse(raw);
+            return u?.user_type === 'supplier' && u?.supplier_access_mode === 'shipment_scoped';
+        } catch {
+            return false;
+        }
+    })();
     const { orders, isLoading, isRefreshing, isSubmitting, fetchOrders, uploadPOD } = usePODOrders();
 
     const [activeTab, setActiveTab] = useState<PODFilterTab>('needs_upload');
@@ -42,7 +53,7 @@ export default function PODManagement() {
         orders, activeTab, statusFilter, vehicleFilter, startDate, endDate,
     });
 
-    const columns = useMemo(() => getPODColumns(navigate, (row) => setPreviewTarget(row)), [navigate]);
+    const columns = useMemo(() => getPODColumns(navigate, (row) => setPreviewTarget(row), isGuestSupplier), [navigate, isGuestSupplier]);
     const handleExportCSV = () => {
         useExportModalStore.getState().openExportModal({ reportName: 'Carrier POD Records' });
     };
