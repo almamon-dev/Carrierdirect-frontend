@@ -56,7 +56,7 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
     }, [isOpen]);
 
     const rawStatus = (row.status || '').toLowerCase().trim();
-    const isCompleted = rawStatus === 'completed' || rawStatus === 'delivered' || rawStatus === 'pod accepted';
+    const isCompleted = rawStatus === 'completed' || rawStatus === 'pod accepted' || rawStatus === 'pod_accepted';
     const hasDriver = checkHasRealDriver(row);
 
     return (

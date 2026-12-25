@@ -9,18 +9,12 @@ export const isOrderCompleted = (job: SupplierOrder): boolean => {
     const isPodApproved = ps === 'confirmed' || ps === 'approved' || ps === 'accepted';
     return (
         st === 'completed' ||
-        st === 'delivered' ||
         st === 'pod accepted' ||
         st === 'pod_accepted' ||
-        st === 'pod uploaded' ||
-        st === 'pod_uploaded' ||
         st === 'cancelled' ||
         rawSt === 'completed' ||
-        rawSt === 'delivered' ||
         rawSt === 'pod accepted' ||
         rawSt === 'pod_accepted' ||
-        rawSt === 'pod uploaded' ||
-        rawSt === 'pod_uploaded' ||
         rawSt === 'cancelled' ||
         isPodApproved
     );

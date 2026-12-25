@@ -73,7 +73,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 if (path === '/supplier/dashboard') return false;
                 if (path === '/supplier/settings') return false;
                 if (path === '/supplier/orders/assign-driver') return false;
-                if (path === '/supplier/orders/pod') return false;
                 if (path === '/supplier/notifications') return false;
                 if (path?.startsWith('/supplier/guest-invoice')) return true;
                 if (path === '/supplier/messages') return Boolean(perms.chat);
