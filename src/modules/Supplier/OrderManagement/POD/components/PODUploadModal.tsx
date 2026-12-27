@@ -32,6 +32,15 @@ export const PODUploadModal: React.FC<PODUploadModalProps> = ({
 
     if (!isOpen) return null;
 
+    const selectableOrders = orders.filter((o) => {
+        if (initialOrder && String(initialOrder.id) === String(o.id)) return true;
+        const st = String(o.status_raw || o.status || '').toLowerCase().trim();
+        const ps = String(o.pod_status || '').toLowerCase().trim();
+        const isCompleted = st === 'completed' || st === 'cancelled' || st === 'pod_accepted' || st === 'pod accepted';
+        const isApproved = ps === 'approved' || ps === 'accepted' || ps === 'confirmed';
+        return !isCompleted && !isApproved;
+    });
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             const file = e.target.files[0];
@@ -127,9 +136,9 @@ export const PODUploadModal: React.FC<PODUploadModalProps> = ({
                         }}
                     >
                         <option value="">Select an order to upload POD</option>
-                        {orders.map((o) => (
+                        {selectableOrders.map((o) => (
                             <option key={o.id} value={o.slug || o.id}>
-                                {o.order_id || o.id} - {o.customer_name} ({o.route})
+                                {o.order_no || o.order_id || o.id} — {o.customer_name}
                             </option>
                         ))}
                     </Select>
