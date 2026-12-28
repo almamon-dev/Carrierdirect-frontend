@@ -1,0 +1,504 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import apiClient from '@/lib/axios';
+import { encryptId } from '@/lib/encryption';
+import { toast } from '@/hooks/use-toast';
+import { OrderStatusModal } from '../OrderManagement/Details/components/OrderStatusModal';
+import { PODUploadModal } from '../OrderManagement/POD/components/PODUploadModal';
+import { PODOrderItem } from '../OrderManagement/POD/types';
+import {
+    CheckCircle2,
+    Clock,
+    FileText,
+    Loader2,
+    MapPin,
+    MessageSquare,
+    Package,
+    Receipt,
+    RefreshCw,
+    Truck,
+    Upload,
+    ArrowRight,
+} from 'lucide-react';
+
+interface GuestShipmentCard {
+    quoteRequestId: number;
+    title: string;
+    pickup: string;
+    delivery: string;
+    pickupDate?: string;
+    vehicleType?: string;
+    customerName: string;
+    quoteId?: number;
+    quoteAmount?: number;
+    quoteStatus?: string;
+    orderId?: number;
+    orderNumber?: string;
+    orderStatus?: string;
+    orderStatusRaw?: string;
+    podStatus?: string;
+    hasPod?: boolean;
+    currency: string;
+}
+
+const STEP_LABELS = [
+    'Access Paid',
+    'Submit Quote',
+    'Customer Payment',
+    'Transit & POD',
+    'Completed',
+];
+
+function resolveStepIndex(item: GuestShipmentCard): number {
+    const orderRaw = String(item.orderStatusRaw || item.orderStatus || '').toLowerCase().trim();
+    const podRaw = String(item.podStatus || '').toLowerCase().trim();
+    const isPodApproved = podRaw === 'approved' || podRaw === 'accepted' || podRaw === 'confirmed';
+
+    if (orderRaw === 'completed' || orderRaw === 'pod_accepted' || isPodApproved) {
+        return 4;
+    }
+    if (item.orderId) {
+        return 3;
+    }
+    if (item.quoteId) {
+        return 2;
+    }
+    return 1;
+}
+
+export default function GuestWorkspacePage() {
+    const navigate = useNavigate();
+    const [items, setItems] = useState<GuestShipmentCard[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+    const [statusTarget, setStatusTarget] = useState<GuestShipmentCard | null>(null);
+    const [podTarget, setPodTarget] = useState<PODOrderItem | null>(null);
+    const [isPodSubmitting, setIsPodSubmitting] = useState(false);
+
+    const loadWorkspace = useCallback(async (isRefresh = false) => {
+        if (isRefresh) setRefreshing(true);
+        else setLoading(true);
+
+        try {
+            const [reqRes, quoteRes, orderRes] = await Promise.allSettled([
+                apiClient.get('/supplier/available-requests'),
+                apiClient.get('/supplier/quotes'),
+                apiClient.get('/supplier/orders', { params: { tab: 'all' } }),
+            ]);
+
+            const extractList = (res: PromiseSettledResult<any>, keys: string[]): any[] => {
+                if (res.status !== 'fulfilled') return [];
+                const d = res.value?.data?.data || res.value?.data || res.value || {};
+                for (const k of keys) {
+                    if (Array.isArray(d?.[k]?.data)) return d[k].data;
+                    if (Array.isArray(d?.[k])) return d[k];
+                }
+                if (Array.isArray(d)) return d;
+                return [];
+            };
+
+            const requests = extractList(reqRes, ['requests', 'quote_requests']);
+            const quotes = extractList(quoteRes, ['quotes']);
+            const orders = extractList(orderRes, ['orders']);
+
+            const map = new Map<number, GuestShipmentCard>();
+
+            requests.forEach((r: any) => {
+                const qrId = Number(r.id);
+                if (!qrId) return;
+                map.set(qrId, {
+                    quoteRequestId: qrId,
+                    title: r.request_title || r.title || `Shipment #${qrId}`,
+                    pickup: r.pickup_city || r.pickup_address || 'Origin',
+                    delivery: r.delivery_city || r.delivery_address || 'Destination',
+                    pickupDate: r.pickup_date,
+                    vehicleType: r.vehicle_type,
+                    customerName: r.customer?.name || r.user?.name || 'Customer',
+                    currency: r.currency || 'EUR',
+                });
+            });
+
+            quotes.forEach((q: any) => {
+                const qrId = Number(q.quote_request_id || q.quote_request?.id || 0);
+                if (!qrId) return;
+                const existing = map.get(qrId);
+                const qr = q.quote_request || {};
+                map.set(qrId, {
+                    quoteRequestId: qrId,
+                    title: existing?.title || qr.request_title || `Shipment #${qrId}`,
+                    pickup: existing?.pickup || qr.pickup_city || qr.pickup_address || 'Origin',
+                    delivery: existing?.delivery || qr.delivery_city || qr.delivery_address || 'Destination',
+                    pickupDate: existing?.pickupDate || qr.pickup_date,
+                    vehicleType: existing?.vehicleType || qr.vehicle_type,
+                    customerName: existing?.customerName || qr.customer?.name || q.customer_name || 'Customer',
+                    currency: existing?.currency || q.currency || 'EUR',
+                    quoteId: Number(q.id),
+                    quoteAmount: Number(q.revised_amount ?? q.amount ?? 0),
+                    quoteStatus: q.status_raw || q.status,
+                });
+            });
+
+            orders.forEach((o: any) => {
+                const qrId = Number(o.quote?.quote_request_id || o.quote_request_id || 0);
+                const key = qrId || Number(o.id);
+                const existing = map.get(key);
+                map.set(key, {
+                    quoteRequestId: key,
+                    title: existing?.title || o.quote?.quote_request?.request_title || `Order ${o.order_number || o.id}`,
+                    pickup: existing?.pickup || o.pickup_address || 'Origin',
+                    delivery: existing?.delivery || o.delivery_address || 'Destination',
+                    pickupDate: existing?.pickupDate || o.pickup_date,
+                    vehicleType: existing?.vehicleType || o.vehicle_type,
+                    customerName: existing?.customerName || o.customer?.name || o.customer_name || 'Customer',
+                    currency: existing?.currency || o.currency || 'EUR',
+                    quoteId: existing?.quoteId || o.quote_id,
+                    quoteAmount: existing?.quoteAmount ?? Number(o.total_amount ?? 0),
+                    quoteStatus: existing?.quoteStatus || 'accepted',
+                    orderId: Number(o.id),
+                    orderNumber: o.order_number || `ORD-${o.id}`,
+                    orderStatus: o.status,
+                    orderStatusRaw: o.status_raw || o.status,
+                    podStatus: o.pod_status || o.tracking?.pod_status,
+                    hasPod: Boolean(o.proof_of_delivery || o.pod_url),
+                });
+            });
+
+            setItems(Array.from(map.values()));
+        } catch {
+            toast({ title: 'Load Error', description: 'Could not load your invited shipments.', variant: 'destructive' });
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadWorkspace();
+    }, [loadWorkspace]);
+
+    const handleUpdateOrderStatus = async (newStatus: string) => {
+        if (!statusTarget?.orderId) return;
+        try {
+            await apiClient.patch(`/supplier/orders/${statusTarget.orderId}/status`, { status: newStatus });
+            toast({
+                title: 'Status Updated',
+                description: `Shipment status updated to ${newStatus.replace(/_/g, ' ')}.`,
+                variant: 'success',
+            });
+            setStatusTarget(null);
+            await loadWorkspace(true);
+        } catch (err: any) {
+            toast({
+                title: 'Update Failed',
+                description: err?.response?.data?.message || 'Could not update order status.',
+                variant: 'destructive',
+            });
+        }
+    };
+
+    const handleUploadPod = async (orderId: string | number, file: File): Promise<boolean> => {
+        setIsPodSubmitting(true);
+        try {
+            const formData = new FormData();
+            formData.append('proof', file);
+            const cleanId = String(orderId).replace(/^ORD-/i, '');
+            await apiClient.post(`/supplier/orders/${cleanId}/pod-reupload`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            toast({ title: 'POD Uploaded', description: 'Signed Proof of Delivery submitted successfully.', variant: 'success' });
+            await loadWorkspace(true);
+            return true;
+        } catch (err: any) {
+            toast({
+                title: 'Upload Failed',
+                description: err?.response?.data?.message || 'Could not upload POD document.',
+                variant: 'destructive',
+            });
+            return false;
+        } finally {
+            setIsPodSubmitting(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="p-8 flex items-center justify-center min-h-[360px] text-slate-500 gap-2.5 text-sm">
+                <Loader2 className="w-5 h-5 animate-spin text-[#ff4a1f]" />
+                <span>Loading your invited shipments...</span>
+            </div>
+        );
+    }
+
+    return (
+        <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-5 font-sans">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <Truck className="w-5 h-5 text-[#ff4a1f]" />
+                        My Invited Shipments
+                    </h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Follow the step-by-step progress below to quote, chat with the customer, update status, and upload POD.
+                    </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/supplier/guest-invoice')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                        <Receipt className="w-3.5 h-3.5 text-[#ff4a1f]" />
+                        Payment Invoice
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => loadWorkspace(true)}
+                        disabled={refreshing}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-60"
+                    >
+                        <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#ff4a1f]' : ''}`} />
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            {items.length === 0 ? (
+                <div className="bg-white dark:bg-[#181c24] rounded-xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+                    <Package className="w-8 h-8 text-slate-400 mx-auto" />
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">No invited shipments found</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                        When a customer invites you to a shipment, it will appear right here.
+                    </p>
+                </div>
+            ) : (
+                <div className="space-y-4">
+                    {items.map((item) => {
+                        const activeStep = resolveStepIndex(item);
+                        const orderRaw = String(item.orderStatusRaw || item.orderStatus || '').toLowerCase().trim();
+                        const isDelivered = orderRaw === 'delivered' || orderRaw === 'pod_uploaded';
+                        const isCompleted = activeStep === 4;
+
+                        return (
+                            <div
+                                key={`${item.quoteRequestId}-${item.orderId || 'req'}`}
+                                className="bg-white dark:bg-[#181c24] rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden"
+                            >
+                                {/* Card Top Info */}
+                                <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
+                                                {item.orderNumber || `REQ-${String(item.quoteRequestId).padStart(4, '0')}`}
+                                            </span>
+                                            <h2 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h2>
+                                        </div>
+                                        <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                            <MapPin className="w-3.5 h-3.5 text-[#ff4a1f] shrink-0" />
+                                            <span>{item.pickup} → {item.delivery}</span>
+                                        </p>
+                                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                            Customer: <strong className="text-slate-700 dark:text-slate-200">{item.customerName}</strong>
+                                            {item.pickupDate ? ` • Pickup: ${item.pickupDate}` : ''}
+                                            {item.vehicleType ? ` • ${item.vehicleType}` : ''}
+                                        </p>
+                                    </div>
+
+                                    {item.quoteAmount !== undefined && (
+                                        <div className="sm:text-right">
+                                            <p className="text-[11px] text-slate-400 uppercase font-semibold">Quoted Amount</p>
+                                            <p className="text-base font-bold text-slate-900 dark:text-white">
+                                                {item.currency} {item.quoteAmount.toFixed(2)}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* 5-Step Progress Stepper */}
+                                <div className="px-4 sm:px-5 py-4 bg-slate-50/70 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
+                                    <div className="grid grid-cols-5 gap-2">
+                                        {STEP_LABELS.map((label, idx) => {
+                                            const done = idx < activeStep || (idx === 4 && isCompleted);
+                                            const current = idx === activeStep && !isCompleted;
+                                            return (
+                                                <div key={label} className="flex flex-col items-center text-center gap-1.5">
+                                                    <div
+                                                        className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border ${
+                                                            done
+                                                                ? 'bg-emerald-500 border-emerald-500 text-white'
+                                                                : current
+                                                                ? 'bg-[#ff4a1f] border-[#ff4a1f] text-white'
+                                                                : 'bg-white dark:bg-[#181c24] border-slate-300 dark:border-slate-700 text-slate-400'
+                                                        }`}
+                                                    >
+                                                        {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
+                                                    </div>
+                                                    <span
+                                                        className={`text-[10.5px] leading-tight font-medium ${
+                                                            done
+                                                                ? 'text-emerald-700 dark:text-emerald-400'
+                                                                : current
+                                                                ? 'text-[#ff4a1f] font-bold'
+                                                                : 'text-slate-400'
+                                                        }`}
+                                                    >
+                                                        {label}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {/* Guided Next Action Bar */}
+                                <div className="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+                                    <div className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
+                                        {activeStep === 1 && (
+                                            <>
+                                                <Clock className="w-4 h-4 text-[#ff4a1f]" />
+                                                <span>Next step: Review shipment details and submit your quotation.</span>
+                                            </>
+                                        )}
+                                        {activeStep === 2 && (
+                                            <>
+                                                <Clock className="w-4 h-4 text-amber-500" />
+                                                <span>Quote submitted. Waiting for customer to accept and pay into escrow.</span>
+                                            </>
+                                        )}
+                                        {activeStep === 3 && !isDelivered && (
+                                            <>
+                                                <Truck className="w-4 h-4 text-blue-500" />
+                                                <span>
+                                                    Current status: <strong className="capitalize">{String(item.orderStatus || 'Confirmed').replace(/_/g, ' ')}</strong>. Update milestones as you deliver.
+                                                </span>
+                                            </>
+                                        )}
+                                        {activeStep === 3 && isDelivered && (
+                                            <>
+                                                <Upload className="w-4 h-4 text-emerald-600" />
+                                                <span>
+                                                    {item.hasPod
+                                                        ? 'POD uploaded — waiting for customer approval to complete.'
+                                                        : 'Marked as Delivered! Upload your signed POD document now.'}
+                                                </span>
+                                            </>
+                                        )}
+                                        {isCompleted && (
+                                            <>
+                                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                                                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                                                    Shipment completed. Read-only record &amp; invoice remain available.
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => navigate('/supplier/messages')}
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                                        >
+                                            <MessageSquare className="w-3.5 h-3.5 text-[#ff4a1f]" />
+                                            Chat Customer
+                                        </button>
+
+                                        {activeStep === 1 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => navigate(`/supplier/quotes/requests/${encryptId(item.quoteRequestId)}`)}
+                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-semibold cursor-pointer"
+                                            >
+                                                <FileText className="w-3.5 h-3.5" />
+                                                Submit Quote
+                                                <ArrowRight className="w-3.5 h-3.5" />
+                                            </button>
+                                        )}
+
+                                        {activeStep === 2 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => navigate('/supplier/quotes/my-quotes')}
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-semibold cursor-pointer"
+                                            >
+                                                <FileText className="w-3.5 h-3.5" />
+                                                View My Quote
+                                            </button>
+                                        )}
+
+                                        {activeStep === 3 && item.orderId && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setStatusTarget(item)}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-semibold cursor-pointer"
+                                                >
+                                                    <RefreshCw className="w-3.5 h-3.5" />
+                                                    Update Status
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setPodTarget({
+                                                            id: item.orderId!,
+                                                            slug: String(item.orderId!),
+                                                            order_id: item.orderNumber || `ORD-${item.orderId}`,
+                                                            order_no: item.orderNumber || `ORD-${item.orderId}`,
+                                                            customer_name: item.customerName,
+                                                            route: `${item.pickup} → ${item.delivery}`,
+                                                            status: item.orderStatus || 'Delivered',
+                                                            status_raw: item.orderStatusRaw || 'delivered',
+                                                            pod_status: item.podStatus || 'not_uploaded',
+                                                        } as PODOrderItem)
+                                                    }
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                                                >
+                                                    <Upload className="w-3.5 h-3.5" />
+                                                    {item.hasPod ? 'Replace POD' : 'Upload POD'}
+                                                </button>
+                                            </>
+                                        )}
+
+                                        {isCompleted && item.orderId && (
+                                            <button
+                                                type="button"
+                                                onClick={() => navigate(`/supplier/orders/details/${encryptId(item.orderId!)}`)}
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold cursor-pointer"
+                                            >
+                                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                                View Completed Order
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+
+            {statusTarget?.orderId && (
+                <OrderStatusModal
+                    isOpen={Boolean(statusTarget)}
+                    orderId={statusTarget.orderNumber || `ORD-${statusTarget.orderId}`}
+                    newStatus={String(statusTarget.orderStatusRaw || statusTarget.orderStatus || 'confirmed')}
+                    onStatusChange={handleUpdateOrderStatus}
+                    onClose={() => setStatusTarget(null)}
+                />
+            )}
+
+            {podTarget && (
+                <PODUploadModal
+                    isOpen={Boolean(podTarget)}
+                    orders={[podTarget]}
+                    initialOrder={podTarget}
+                    isSubmitting={isPodSubmitting}
+                    onClose={() => setPodTarget(null)}
+                    onUpload={handleUploadPod}
+                />
+            )}
+        </div>
+    );
+}
+

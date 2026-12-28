@@ -67,7 +67,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
         }
     })();
 
-    const visibleSteps = isGuestSupplier ? STEPS.filter((s) => s.id !== 'driver_assigned' && s.id !== 'arrived') : STEPS;
+    const visibleSteps = isGuestSupplier ? STEPS.filter((s) => s.id !== 'driver_assigned' && s.id !== 'arrived' && s.id !== 'completed') : STEPS;
 
     const normalizedCurrent = normalizeStatusToStepId(newStatus);
     const [selectedStatus, setSelectedStatus] = useState<string>(normalizedCurrent);

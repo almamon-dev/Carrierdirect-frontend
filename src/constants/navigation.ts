@@ -64,6 +64,7 @@ export const navigationMap: Record<string, any[]> = {
     ],
 
     'supplier': [
+        { category: 'Main Menu', name: 'My Shipments', path: '/supplier/guest-workspace', icon: Truck, guestOnly: true },
         { category: 'Main Menu', name: 'Dashboard', path: '/supplier/dashboard', icon: LayoutDashboard },
         {
             category: 'Main Menu',

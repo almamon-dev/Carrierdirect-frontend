@@ -9,11 +9,13 @@ const OperationsDashboard = lazy(() => import('../Dashboard/OperationsDashboard'
 const SalesDashboard = lazy(() => import('../Dashboard/SalesDashboard'));
 const SupportDashboard = lazy(() => import('../Dashboard/SupportDashboard'));
 const GuestInvoicePage = lazy(() => import('../GuestInvoice/GuestInvoicePage'));
+const GuestWorkspacePage = lazy(() => import('../GuestWorkspace/GuestWorkspacePage'));
 
 export const supplierDashboardRoutes: RouteObject[] = [
     { index: true, element: <Navigate to="/supplier/dashboard" replace /> },
     { path: '', element: <Navigate to="/supplier/dashboard" replace /> },
     { path: 'dashboard', element: <Dashboard /> },
+    { path: 'guest-workspace', element: <GuestWorkspacePage /> },
     { path: 'guest-invoice', element: <GuestInvoicePage /> },
     { path: 'guest-invoice/:token', element: <GuestInvoicePage /> },
     { 

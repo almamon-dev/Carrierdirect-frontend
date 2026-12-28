@@ -87,11 +87,7 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
                         service_areas: false,
                     };
                     const p = location.pathname;
-                    const fallbackPath = perms.quotes
-                        ? '/supplier/quotes/requests'
-                        : (perms.orders
-                            ? '/supplier/orders/active-jobs'
-                            : (perms.chat ? '/supplier/messages' : '/supplier/guest-invoice'));
+                    const fallbackPath = '/supplier/guest-workspace';
 
                     const blocked =
                         p.startsWith('/supplier/subscription') ||
@@ -107,8 +103,8 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
                         (p.startsWith('/supplier/team') && !perms.team) ||
                         ((p.startsWith('/supplier/wallet') || p.startsWith('/supplier/finance')) && !perms.finance);
 
-                    if (p.startsWith('/supplier/guest-invoice')) {
-                        // Guest invoice is always allowed for shipment_scoped suppliers
+                    if (p.startsWith('/supplier/guest-invoice') || p.startsWith('/supplier/guest-workspace')) {
+                        // Guest invoice & workspace are always allowed for shipment_scoped suppliers
                     } else if (blocked && p !== fallbackPath) {
                         return <Navigate to={fallbackPath} replace />;
                     }

@@ -138,9 +138,13 @@ export const useLoginForm = () => {
             }
 
             setTimeout(() => {
-                if (userObj?.supplier_access_mode === 'shipment_scoped' && userObj?.guest_access_fee_required) {
-                    const encToken = encryptId(userObj?.guest_invite_token || userObj?.id);
-                    navigate(encToken ? `/supplier/guest-invoice/${encToken}` : '/supplier/guest-invoice');
+                if (userObj?.supplier_access_mode === 'shipment_scoped') {
+                    if (userObj?.guest_access_fee_required) {
+                        const encToken = encryptId(userObj?.guest_invite_token || userObj?.id);
+                        navigate(encToken ? `/supplier/guest-invoice/${encToken}` : '/supplier/guest-invoice');
+                    } else {
+                        navigate('/supplier/guest-workspace');
+                    }
                 } else {
                     navigate(isProfileCompleted ? '/supplier/dashboard' : '/supplier/complete-profile');
                 }

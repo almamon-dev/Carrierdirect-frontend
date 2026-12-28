@@ -71,6 +71,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 if (!path && !groupName) return false;
                 if (path === '/supplier/subscription') return false;
                 if (path === '/supplier/dashboard') return false;
+                if (path === '/supplier/guest-workspace') return true;
                 if (path === '/supplier/settings') return false;
                 if (path === '/supplier/orders/assign-driver') return false;
                 if (path === '/supplier/notifications') return false;
