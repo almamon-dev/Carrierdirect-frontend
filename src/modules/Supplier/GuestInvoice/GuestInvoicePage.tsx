@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import apiClient from '@/lib/axios';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import {
+    ArrowRight,
     Download,
     Loader2,
     ExternalLink,
@@ -46,6 +48,7 @@ interface GuestInvoiceData {
 }
 
 export default function GuestInvoicePage() {
+    const navigate = useNavigate();
     const [invoice, setInvoice] = useState<GuestInvoiceData | null>(null);
     const [loading, setLoading] = useState(true);
     const [downloading, setDownloading] = useState(false);
@@ -161,6 +164,17 @@ export default function GuestInvoicePage() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                    {invoice.is_paid && (
+                        <button
+                            type="button"
+                            onClick={() => navigate('/supplier/guest-workspace')}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                        >
+                            Go to My Shipments
+                            <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                    )}
+
                     {!invoice.is_paid && (
                         <button
                             type="button"

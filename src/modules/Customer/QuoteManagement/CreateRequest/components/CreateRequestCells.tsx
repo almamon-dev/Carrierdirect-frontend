@@ -2,6 +2,7 @@ import React from 'react';
 import { Plane } from 'lucide-react';
 import { formatDisplayDate } from '@/lib/utils';
 import { StandardRouteCell } from '@/components/common/StandardRouteCell';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 import { formatStandardAddress } from '@/utils/addressFormatter';
 import { CustomerQuoteRequestItem } from '../types';
 
@@ -30,11 +31,13 @@ export const RequestIdCell: React.FC<{ row: CustomerQuoteRequestItem; onNavigate
 
 export const TitleCell: React.FC<{ row: CustomerQuoteRequestItem }> = ({ row }) => {
     const title = row.title || row.request_title || row.requestTitle || '—';
+    const isGuestInvited = Boolean((row as any).is_guest_invited || (row as any).preferred_supplier_invitation);
     return (
-        <div className="flex items-center min-w-0 w-full overflow-hidden pr-1 min-h-[26px]" title={title}>
-            <span className="font-bold text-slate-900 dark:text-slate-100 text-[13.5px] whitespace-nowrap block leading-normal">
+        <div className="flex items-center gap-2 min-w-0 w-full pr-1 min-h-[26px]" title={title}>
+            <span className="font-bold text-slate-900 dark:text-slate-100 text-[13.5px] truncate block leading-normal">
                 {title}
             </span>
+            {isGuestInvited && <GuestCarrierBadge />}
         </div>
     );
 };
