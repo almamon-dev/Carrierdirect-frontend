@@ -322,8 +322,9 @@ export default function GuestWorkspacePage() {
 
     const handleUpdateOrderStatus = async (newStatus: string) => {
         if (!statusTarget?.orderId) return;
+        const prevTarget = statusTarget;
         try {
-            await apiClient.patch(`/supplier/orders/${statusTarget.orderId}/status`, { status: newStatus });
+            await apiClient.patch(`/supplier/orders/${prevTarget.orderId}/status`, { status: newStatus });
             toast({
                 title: 'Status Updated',
                 description: `Shipment status updated to ${newStatus.replace(/_/g, ' ')}.`,
@@ -331,6 +332,19 @@ export default function GuestWorkspacePage() {
             });
             setStatusTarget(null);
             await loadWorkspace(true);
+            if (newStatus === 'delivered') {
+                setPodTarget({
+                    id: prevTarget.orderId!,
+                    slug: String(prevTarget.orderId!),
+                    order_id: prevTarget.orderNumber || `ORD-${prevTarget.orderId}`,
+                    order_no: prevTarget.orderNumber || `ORD-${prevTarget.orderId}`,
+                    customer_name: prevTarget.customerName,
+                    route: `${prevTarget.pickup} → ${prevTarget.delivery}`,
+                    status: 'Delivered',
+                    status_raw: 'delivered',
+                    pod_status: prevTarget.podStatus || 'not_uploaded',
+                } as PODOrderItem);
+            }
         } catch (err: any) {
             toast({
                 title: 'Update Failed',
@@ -737,26 +751,28 @@ export default function GuestWorkspacePage() {
                                                                 <RefreshCw className="w-3.5 h-3.5" />
                                                                 Update Status
                                                             </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    setPodTarget({
-                                                                        id: item.orderId!,
-                                                                        slug: String(item.orderId!),
-                                                                        order_id: item.orderNumber || `ORD-${item.orderId}`,
-                                                                        order_no: item.orderNumber || `ORD-${item.orderId}`,
-                                                                        customer_name: item.customerName,
-                                                                        route: `${item.pickup} → ${item.delivery}`,
-                                                                        status: item.orderStatus || 'Delivered',
-                                                                        status_raw: item.orderStatusRaw || 'delivered',
-                                                                        pod_status: item.podStatus || 'not_uploaded',
-                                                                    } as PODOrderItem)
-                                                                }
-                                                                className="w-full h-9 px-3 rounded-[2px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-                                                            >
-                                                                <Upload className="w-3.5 h-3.5" />
-                                                                {item.hasPod ? 'Replace POD' : 'Upload POD'}
-                                                            </button>
+                                                            {isDelivered && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        setPodTarget({
+                                                                            id: item.orderId!,
+                                                                            slug: String(item.orderId!),
+                                                                            order_id: item.orderNumber || `ORD-${item.orderId}`,
+                                                                            order_no: item.orderNumber || `ORD-${item.orderId}`,
+                                                                            customer_name: item.customerName,
+                                                                            route: `${item.pickup} → ${item.delivery}`,
+                                                                            status: item.orderStatus || 'Delivered',
+                                                                            status_raw: item.orderStatusRaw || 'delivered',
+                                                                            pod_status: item.podStatus || 'not_uploaded',
+                                                                        } as PODOrderItem)
+                                                                    }
+                                                                    className="w-full h-9 px-3 rounded-[2px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                                >
+                                                                    <Upload className="w-3.5 h-3.5" />
+                                                                    {item.hasPod ? 'Replace POD' : 'Upload POD'}
+                                                                </button>
+                                                            )}
                                                         </>
                                                     )}
 

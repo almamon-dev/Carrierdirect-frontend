@@ -76,12 +76,16 @@ export default function ActiveJobs() {
 
     const handleUpdateOrderStatus = async (newStatus: string) => {
         if (!statusTarget) return;
-        const cleanId = String(statusTarget.raw?.id || statusTarget.slug || statusTarget.id).replace('ORD-', '');
+        const prevTarget = statusTarget;
+        const cleanId = String(prevTarget.raw?.id || prevTarget.slug || prevTarget.id).replace('ORD-', '');
         try {
             await apiClient.patch(`/supplier/orders/${cleanId}/status`, { status: newStatus });
             toast({ title: 'Status Updated', description: `Order status updated to ${newStatus.replace(/_/g, ' ')}.`, variant: 'success' });
             setStatusTarget(null);
             await fetchOrders(true);
+            if (newStatus === 'delivered') {
+                openPodModalForRow(prevTarget);
+            }
         } catch (err: any) {
             toast({ title: 'Update Failed', description: err?.response?.data?.message || 'Could not update order status.', variant: 'destructive' });
         }

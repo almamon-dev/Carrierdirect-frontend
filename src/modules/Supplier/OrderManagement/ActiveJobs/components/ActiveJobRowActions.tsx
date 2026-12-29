@@ -58,6 +58,8 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
     const rawStatus = (row.status || '').toLowerCase().trim();
     const isCompleted = rawStatus === 'completed' || rawStatus === 'pod accepted' || rawStatus === 'pod_accepted';
     const hasDriver = checkHasRealDriver(row);
+    const statusNorm = String(row.status_raw || row.status || '').toLowerCase().trim();
+    const isDelivered = statusNorm === 'delivered' || statusNorm === 'pod_uploaded';
 
     return (
         <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -84,15 +86,17 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
                         <RefreshCw size={11} className="text-white shrink-0" />
                         <span>Status</span>
                     </button>
-                    <button
-                        type="button"
-                        onClick={() => onOpenPodUpload?.(row)}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-[4px] transition-all cursor-pointer whitespace-nowrap active:scale-95 bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
-                        title="Upload Signed POD"
-                    >
-                        <Upload size={11} className="text-white shrink-0" />
-                        <span>POD</span>
-                    </button>
+                    {isDelivered && (
+                        <button
+                            type="button"
+                            onClick={() => onOpenPodUpload?.(row)}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-[4px] transition-all cursor-pointer whitespace-nowrap active:scale-95 bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
+                            title="Upload Signed POD"
+                        >
+                            <Upload size={11} className="text-white shrink-0" />
+                            <span>POD</span>
+                        </button>
+                    )}
                 </>
             )}
 
