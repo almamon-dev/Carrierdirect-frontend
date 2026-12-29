@@ -85,6 +85,7 @@ export const OrderPODModal: React.FC<OrderPODModalProps> = ({
             formData.append('note', note || `Delivery confirmed & signed by ${receiverName || 'Receiver'}.`);
             if (proofFile) {
                 formData.append('proof_of_delivery', proofFile, proofFile.name);
+                formData.append('proof', proofFile, proofFile.name);
                 formData.append('capture_source', captureSource);
             } else {
                 formData.append('capture_source', 'camera');

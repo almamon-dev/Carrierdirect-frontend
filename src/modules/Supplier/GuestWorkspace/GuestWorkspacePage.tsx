@@ -4,7 +4,7 @@ import apiClient from '@/lib/axios';
 import { encryptId, decryptId } from '@/lib/encryption';
 import { toast } from '@/hooks/use-toast';
 import { OrderStatusModal } from '../OrderManagement/Details/components/OrderStatusModal';
-import { PODUploadModal } from '../OrderManagement/POD/components/PODUploadModal';
+import { OrderPODModal } from '../OrderManagement/Details/components/OrderPODModal';
 import { PODOrderItem } from '../OrderManagement/POD/types';
 import {
     CheckCircle2,
@@ -358,35 +358,16 @@ export default function GuestWorkspacePage() {
         }
     };
 
-    const handleUploadPod = async (orderId: string | number, file: File): Promise<boolean> => {
-        setIsPodSubmitting(true);
-        try {
-            const formData = new FormData();
-            formData.append('proof_of_delivery', file);
-            formData.append('proof', file);
-            const cleanId = String(orderId).replace(/^ORD-/i, '');
-            await apiClient.post(`/supplier/orders/${cleanId}/pod-reupload`, formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
-            });
-            if (pendingDeliveryOrderId === cleanId) {
-                await apiClient.patch(`/supplier/orders/${cleanId}/status`, { status: 'delivered' });
-                setPendingDeliveryOrderId(null);
-                toast({ title: 'POD Uploaded & Delivered', description: 'Signed Proof of Delivery submitted and shipment marked as Delivered.', variant: 'success' });
-            } else {
-                toast({ title: 'POD Uploaded', description: 'Signed Proof of Delivery submitted successfully.', variant: 'success' });
-            }
-            await loadWorkspace(true);
-            return true;
-        } catch (err: any) {
-            toast({
-                title: 'Upload Failed',
-                description: err?.response?.data?.message || 'Could not upload POD document.',
-                variant: 'destructive',
-            });
-            return false;
-        } finally {
-            setIsPodSubmitting(false);
-        }
+    const handleUploadPod = async (formData: FormData): Promise<void> => {
+        if (!podTarget) return;
+        const cleanId = String(podTarget.id).replace(/^ORD-/i, '');
+        await apiClient.post(`/supplier/orders/${cleanId}/status`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        setPendingDeliveryOrderId(null);
+        setPodTarget(null);
+        toast({ title: 'POD & Signature Submitted', description: 'Proof of Delivery & signature submitted. Shipment marked as Delivered.', variant: 'success' });
+        await loadWorkspace(true);
     };
 
     if (loading) {
@@ -864,16 +845,15 @@ export default function GuestWorkspacePage() {
             )}
 
             {podTarget && (
-                <PODUploadModal
+                <OrderPODModal
                     isOpen={Boolean(podTarget)}
-                    orders={[podTarget]}
-                    initialOrder={podTarget}
-                    isSubmitting={isPodSubmitting}
+                    orderId={String(podTarget.order_id || podTarget.id)}
+                    customerName={podTarget.customer_name}
                     onClose={() => {
                         setPodTarget(null);
                         setPendingDeliveryOrderId(null);
                     }}
-                    onUpload={handleUploadPod}
+                    onSubmit={handleUploadPod}
                 />
             )}
 

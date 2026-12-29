@@ -11,7 +11,7 @@ import { RefreshCw, RotateCcw, Truck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { OrderStatusModal } from '../Details/components/OrderStatusModal';
-import { PODUploadModal } from '../POD/components/PODUploadModal';
+import { OrderPODModal } from '../Details/components/OrderPODModal';
 import { PODOrderItem } from '../POD/types';
 import { SupplierOrder } from '../data/ordersData';
 import { getActiveJobColumns } from './components/ActiveJobColumns';
@@ -95,31 +95,16 @@ export default function ActiveJobs() {
         }
     };
 
-    const handleUploadPod = async (orderId: string | number, file: File): Promise<boolean> => {
-        setIsPodSubmitting(true);
-        try {
-            const formData = new FormData();
-            formData.append('proof_of_delivery', file);
-            formData.append('proof', file);
-            const cleanId = String(orderId).replace('ORD-', '');
-            await apiClient.post(`/supplier/orders/${cleanId}/pod-reupload`, formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
-            });
-            if (pendingDeliveryOrderId === cleanId) {
-                await apiClient.patch(`/supplier/orders/${cleanId}/status`, { status: 'delivered' });
-                setPendingDeliveryOrderId(null);
-                toast({ title: 'POD Uploaded & Delivered', description: 'Signed Proof of Delivery submitted and shipment marked as Delivered.', variant: 'success' });
-            } else {
-                toast({ title: 'POD Uploaded', description: 'Signed Proof of Delivery submitted successfully.', variant: 'success' });
-            }
-            await fetchOrders(true);
-            return true;
-        } catch (err: any) {
-            toast({ title: 'Upload Failed', description: err?.response?.data?.message || 'Could not upload POD.', variant: 'destructive' });
-            return false;
-        } finally {
-            setIsPodSubmitting(false);
-        }
+    const handleUploadPod = async (formData: FormData): Promise<void> => {
+        if (!podTarget) return;
+        const cleanId = String(podTarget.rawId || podTarget.slug || podTarget.id).replace('ORD-', '');
+        await apiClient.post(`/supplier/orders/${cleanId}/status`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        setPendingDeliveryOrderId(null);
+        setPodTarget(null);
+        toast({ title: 'POD & Signature Submitted', description: 'Proof of Delivery & signature submitted. Shipment marked as Delivered.', variant: 'success' });
+        await fetchOrders(true);
     };
 
     const openPodModalForRow = (row: SupplierOrder) => {
@@ -326,16 +311,15 @@ export default function ActiveJobs() {
             )}
 
             {podTarget && (
-                <PODUploadModal
+                <OrderPODModal
                     isOpen={Boolean(podTarget)}
-                    orders={[podTarget]}
-                    initialOrder={podTarget}
-                    isSubmitting={isPodSubmitting}
+                    orderId={String(podTarget.order_id || podTarget.id)}
+                    customerName={podTarget.customer_name}
                     onClose={() => {
                         setPodTarget(null);
                         setPendingDeliveryOrderId(null);
                     }}
-                    onUpload={handleUploadPod}
+                    onSubmit={handleUploadPod}
                 />
             )}
         </div>
