@@ -40,6 +40,12 @@ interface GuestCheckoutInfo {
     customer: {
         name: string;
     };
+    billed_to?: {
+        name?: string;
+        email?: string;
+        company?: string;
+        phone?: string;
+    };
 }
 
 const GuestStripeCardForm: React.FC<{
@@ -51,6 +57,8 @@ const GuestStripeCardForm: React.FC<{
     const stripe = useStripe();
     const elements = useElements();
     const [agreedTerms, setAgreedTerms] = useState(true);
+    const [cardholderName, setCardholderName] = useState(info.billed_to?.name || '');
+    const [billingEmail, setBillingEmail] = useState(info.billed_to?.email || '');
     const [isProcessing, setIsProcessing] = useState(false);
     const [isElementReady, setIsElementReady] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
@@ -67,6 +75,11 @@ const GuestStripeCardForm: React.FC<{
             return;
         }
 
+        if (!cardholderName.trim()) {
+            setErrorMsg('Cardholder Name is required.');
+            return;
+        }
+
         setIsProcessing(true);
         setErrorMsg('');
 
@@ -75,7 +88,8 @@ const GuestStripeCardForm: React.FC<{
                 payment_method: {
                     card: cardNumberElement,
                     billing_details: {
-                        name: info.customer?.name || undefined,
+                        name: cardholderName.trim(),
+                        email: billingEmail.trim() || undefined,
                     },
                 },
             });
@@ -178,6 +192,33 @@ const GuestStripeCardForm: React.FC<{
                     )}
 
                     <div className={isElementReady ? 'space-y-3.5' : 'sr-only'}>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    Cardholder Name <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={cardholderName}
+                                    onChange={(e) => setCardholderName(e.target.value)}
+                                    placeholder="e.g. John Doe"
+                                    className="w-full h-[42px] px-3 rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c] text-[13px] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#ff4a1f]"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    Billing Email
+                                </label>
+                                <input
+                                    type="email"
+                                    value={billingEmail}
+                                    onChange={(e) => setBillingEmail(e.target.value)}
+                                    placeholder="you@example.com"
+                                    className="w-full h-[42px] px-3 rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c] text-[13px] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#ff4a1f]"
+                                />
+                            </div>
+                        </div>
+
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                                 Card Number <span className="text-red-500">*</span>
