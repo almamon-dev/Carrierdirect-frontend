@@ -17,6 +17,7 @@ interface LocationDetailFieldsProps {
   markTouched: (field: string) => void;
   userCoords?: { lat: number; lng: number } | null;
   locationBlocked?: boolean;
+  onRequestLocation?: () => void;
 }
 
 export const LocationDetailFields: React.FC<LocationDetailFieldsProps> = ({
@@ -29,6 +30,7 @@ export const LocationDetailFields: React.FC<LocationDetailFieldsProps> = ({
   markTouched,
   userCoords = null,
   locationBlocked = false,
+  onRequestLocation,
 }) => {
   const companyKey = `${prefix}Company` as string & keyof QuoteFormData;
   const contactKey = `${prefix}ContactName` as string & keyof QuoteFormData;
@@ -154,10 +156,11 @@ export const LocationDetailFields: React.FC<LocationDetailFieldsProps> = ({
               biasLat={userCoords?.lat ?? null}
               biasLng={userCoords?.lng ?? null}
               country={(formData[countryKey] as string) || ''}
-              disabled={locationBlocked}
+              readOnly={locationBlocked}
+              onBlockedClick={onRequestLocation}
               placeholder={
                 locationBlocked
-                  ? 'Allow browser location access above to search addresses...'
+                  ? 'Click here to allow browser location access...'
                   : `Enter full ${prefix} address or landmark`
               }
               error={getFieldError(addressKey)}

@@ -26,6 +26,8 @@ export const GooglePlacesAutocompleteInput: React.FC<GooglePlacesInputProps> = (
     className,
     error,
     disabled = false,
+    readOnly = false,
+    onBlockedClick,
     dropdownPosition = "auto",
 }) => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -131,13 +133,23 @@ export const GooglePlacesAutocompleteInput: React.FC<GooglePlacesInputProps> = (
                     type="text"
                     value={value || ""}
                     onChange={handleInputChange}
+                    onClick={() => {
+                        if (readOnly && onBlockedClick) {
+                            onBlockedClick();
+                        }
+                    }}
                     onFocus={() => {
+                        if (readOnly && onBlockedClick) {
+                            onBlockedClick();
+                            return;
+                        }
                         if (!justSelectedRef.current && suggestions.length > 0) {
                             setIsDropdownOpen(true);
                         }
                     }}
                     placeholder={placeholder}
                     disabled={disabled}
+                    readOnly={readOnly}
                     autoComplete="off"
                     className={cn(
                         "flex h-[36px] w-full rounded-sm border bg-white dark:bg-[#12161c] pl-9 pr-8 py-1 text-[13px] font-normal text-[#202223] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 shadow-none font-sans antialiased",

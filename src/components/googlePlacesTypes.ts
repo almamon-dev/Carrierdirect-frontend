@@ -25,6 +25,8 @@ export interface GooglePlacesInputProps {
     className?: string;
     error?: string;
     disabled?: boolean;
+    readOnly?: boolean;
+    onBlockedClick?: () => void;
     dropdownPosition?: "top" | "bottom" | "auto";
 }
 

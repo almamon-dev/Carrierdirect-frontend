@@ -152,6 +152,7 @@ export const LocationsSection: React.FC<SectionProps> = ({
           markTouched={markTouched}
           userCoords={userCoords}
           locationBlocked={isLocationRequiredBlocked}
+          onRequestLocation={requestBrowserLocation}
         />
 
         <LocationDetailFields
@@ -164,6 +165,7 @@ export const LocationsSection: React.FC<SectionProps> = ({
           markTouched={markTouched}
           userCoords={userCoords}
           locationBlocked={isLocationRequiredBlocked}
+          onRequestLocation={requestBrowserLocation}
         />
       </div>
     </div>
