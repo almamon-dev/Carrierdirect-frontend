@@ -23,6 +23,9 @@ import {
     Calendar,
     User,
     ShieldAlert,
+    Landmark,
+    CreditCard,
+    X,
 } from 'lucide-react';
 
 interface GuestShipmentCard {
@@ -46,6 +49,14 @@ interface GuestShipmentCard {
     accessFeeRequired?: boolean;
     accessFeeAmount?: number;
     inviteToken?: string;
+    payoutState?: 'paid' | 'bank_requested' | 'ready_to_claim' | 'escrow';
+    netPayoutAmount?: number;
+    payoutBankDetails?: {
+        account_holder?: string;
+        iban?: string;
+        bic?: string | null;
+        bank_name?: string | null;
+    } | null;
 }
 
 const STEP_LABELS = [
@@ -87,6 +98,70 @@ export default function GuestWorkspacePage() {
     const [statusTarget, setStatusTarget] = useState<GuestShipmentCard | null>(null);
     const [podTarget, setPodTarget] = useState<PODOrderItem | null>(null);
     const [isPodSubmitting, setIsPodSubmitting] = useState(false);
+    const [claimingStripeOrderId, setClaimingStripeOrderId] = useState<number | null>(null);
+    const [bankModalTarget, setBankModalTarget] = useState<GuestShipmentCard | null>(null);
+    const [bankForm, setBankForm] = useState({ account_holder: '', iban: '', bic: '', bank_name: '' });
+    const [isBankSubmitting, setIsBankSubmitting] = useState(false);
+
+    const handleClaimStripePayout = async (item: GuestShipmentCard) => {
+        if (!item.orderId) return;
+        setClaimingStripeOrderId(item.orderId);
+        try {
+            const returnTo = targetShipmentId
+                ? `/supplier/guest-workspace/${targetShipmentId}`
+                : '/supplier/guest-workspace';
+            const res: any = await apiClient.post('/supplier/stripe/connect', { return_to: returnTo });
+            const url = res?.data?.url || res?.url;
+            if (url) {
+                window.location.href = url;
+                return;
+            }
+            toast({ title: 'Unable to start Stripe', description: 'Please use Bank / IBAN payout below.', variant: 'destructive' });
+        } catch (err: any) {
+            toast({
+                title: 'Stripe Connect Error',
+                description: err?.response?.data?.message || err?.message || 'Could not generate Stripe Express link.',
+                variant: 'destructive',
+            });
+        } finally {
+            setClaimingStripeOrderId(null);
+        }
+    };
+
+    const handleSubmitBankPayout = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!bankModalTarget?.orderId || isBankSubmitting) return;
+        if (!bankForm.account_holder.trim() || !bankForm.iban.trim()) {
+            toast({ title: 'Required', description: 'Account Holder Name and IBAN are required.', variant: 'destructive' });
+            return;
+        }
+        setIsBankSubmitting(true);
+        try {
+            await apiClient.post('/supplier/guest-payout/bank-request', {
+                order_id: bankModalTarget.orderId,
+                account_holder: bankForm.account_holder.trim(),
+                iban: bankForm.iban.trim(),
+                bic: bankForm.bic.trim() || undefined,
+                bank_name: bankForm.bank_name.trim() || undefined,
+            });
+            toast({
+                title: 'Bank Details Saved',
+                description: 'Our finance team will process your bank transfer shortly.',
+                variant: 'success',
+            });
+            setBankModalTarget(null);
+            setBankForm({ account_holder: '', iban: '', bic: '', bank_name: '' });
+            await loadWorkspace(true);
+        } catch (err: any) {
+            toast({
+                title: 'Submit Failed',
+                description: err?.response?.data?.message || err?.message || 'Could not save bank payout details.',
+                variant: 'destructive',
+            });
+        } finally {
+            setIsBankSubmitting(false);
+        }
+    };
     const [payingInviteToken, setPayingInviteToken] = useState<string | null>(null);
 
     const handleStartAccessPayment = (item: GuestShipmentCard) => {
@@ -99,11 +174,12 @@ export default function GuestWorkspacePage() {
         else setLoading(true);
 
         try {
-            const [reqRes, quoteRes, orderRes, invRes] = await Promise.allSettled([
+            const [reqRes, quoteRes, orderRes, invRes, payoutRes] = await Promise.allSettled([
                 apiClient.get('/supplier/available-requests'),
                 apiClient.get('/supplier/quotes'),
                 apiClient.get('/supplier/orders', { params: { tab: 'all' } }),
                 apiClient.get('/supplier/guest-invoice'),
+                apiClient.get('/supplier/guest-payout/status'),
             ]);
 
             const extractList = (res: PromiseSettledResult<any>, keys: string[]): any[] => {
@@ -209,6 +285,23 @@ export default function GuestWorkspacePage() {
                             accessFeeRequired: !inv.is_paid,
                             accessFeeAmount: Number(inv.amount ?? 0),
                             inviteToken: inv.token,
+                        });
+                    }
+                });
+            }
+
+            if (payoutRes.status === 'fulfilled') {
+                const payoutPayload = payoutRes.value?.data?.data || payoutRes.value?.data || payoutRes.value;
+                const payoutOrders: any[] = Array.isArray(payoutPayload?.orders) ? payoutPayload.orders : [];
+                payoutOrders.forEach((po: any) => {
+                    const key = Number(po.quote_request_id || po.order_id);
+                    const existing = map.get(key);
+                    if (existing) {
+                        map.set(key, {
+                            ...existing,
+                            payoutState: po.payout_state,
+                            netPayoutAmount: po.net_amount,
+                            payoutBankDetails: po.bank_details,
                         });
                     }
                 });
@@ -668,14 +761,50 @@ export default function GuestWorkspacePage() {
                                                     )}
 
                                                     {isCompleted && item.orderId && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => navigate(`/supplier/orders/details/${encryptId(item.orderId!)}`)}
-                                                            className="w-full h-9 px-3 rounded-[2px] border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-                                                        >
-                                                            <CheckCircle2 className="w-3.5 h-3.5" />
-                                                            View Completed Order
-                                                        </button>
+                                                        <>
+                                                            {item.payoutState === 'paid' ? (
+                                                                <div className="w-full px-3 py-2 rounded-[2px] border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5">
+                                                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                                                    Payout Released ({item.currency} {Number(item.netPayoutAmount ?? item.quoteAmount ?? 0).toFixed(2)})
+                                                                </div>
+                                                            ) : item.payoutState === 'bank_requested' ? (
+                                                                <div className="w-full px-3 py-2 rounded-[2px] border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold text-center">
+                                                                    Bank Payout Requested ({item.payoutBankDetails?.iban || 'IBAN saved'})
+                                                                </div>
+                                                            ) : (
+                                                                <>
+                                                                    <button
+                                                                        type="button"
+                                                                        disabled={claimingStripeOrderId === item.orderId}
+                                                                        onClick={() => handleClaimStripePayout(item)}
+                                                                        className="w-full h-9 px-3 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                                    >
+                                                                        {claimingStripeOrderId === item.orderId ? (
+                                                                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                                                        ) : (
+                                                                            <CreditCard className="w-3.5 h-3.5" />
+                                                                        )}
+                                                                        Claim Payout via Stripe
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setBankModalTarget(item)}
+                                                                        className="w-full h-9 px-3 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 cursor-pointer"
+                                                                    >
+                                                                        <Landmark className="w-3.5 h-3.5 text-[#ff4a1f]" />
+                                                                        Receive via Bank / IBAN
+                                                                    </button>
+                                                                </>
+                                                            )}
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => navigate(`/supplier/orders/details/${encryptId(item.orderId!)}`)}
+                                                                className="w-full h-9 px-3 rounded-[2px] border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                            >
+                                                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                                                View Completed Order
+                                                            </button>
+                                                        </>
                                                     )}
 
                                                     <button
@@ -716,6 +845,107 @@ export default function GuestWorkspacePage() {
                     onClose={() => setPodTarget(null)}
                     onUpload={handleUploadPod}
                 />
+            )}
+
+            {bankModalTarget && (
+                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+                    <form
+                        onSubmit={handleSubmitBankPayout}
+                        className="w-full max-w-md bg-white dark:bg-[#181c24] border border-slate-200 dark:border-slate-800 rounded-[2px] shadow-xl p-5 space-y-4"
+                    >
+                        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                    <Landmark className="w-4 h-4 text-[#ff4a1f]" />
+                                    Bank / IBAN Payout Details
+                                </h3>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Order {bankModalTarget.orderNumber} • {bankModalTarget.currency}{' '}
+                                    {Number(bankModalTarget.netPayoutAmount ?? bankModalTarget.quoteAmount ?? 0).toFixed(2)}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setBankModalTarget(null)}
+                                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <div className="space-y-3 text-xs">
+                            <div>
+                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    Account Holder Name <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={bankForm.account_holder}
+                                    onChange={(e) => setBankForm((p) => ({ ...p, account_holder: e.target.value }))}
+                                    placeholder="e.g. Murphy Haulage Ltd"
+                                    className="w-full h-9 px-3 rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c] text-slate-900 dark:text-white"
+                                />
+                            </div>
+                            <div>
+                                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                    IBAN / Account Number <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={bankForm.iban}
+                                    onChange={(e) => setBankForm((p) => ({ ...p, iban: e.target.value }))}
+                                    placeholder="e.g. IE29 AIBK 9311 5212 3456 78"
+                                    className="w-full h-9 px-3 rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c] text-slate-900 dark:text-white font-mono"
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                        BIC / SWIFT
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={bankForm.bic}
+                                        onChange={(e) => setBankForm((p) => ({ ...p, bic: e.target.value }))}
+                                        placeholder="e.g. AIBKIE2D"
+                                        className="w-full h-9 px-3 rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c] text-slate-900 dark:text-white font-mono"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                        Bank Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={bankForm.bank_name}
+                                        onChange={(e) => setBankForm((p) => ({ ...p, bank_name: e.target.value }))}
+                                        placeholder="e.g. AIB Ireland"
+                                        className="w-full h-9 px-3 rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c] text-slate-900 dark:text-white"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <button
+                                type="button"
+                                onClick={() => setBankModalTarget(null)}
+                                className="h-9 px-3 rounded-[2px] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isBankSubmitting}
+                                className="h-9 px-4 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                            >
+                                {isBankSubmitting ? 'Saving...' : 'Submit Bank Details'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
             )}
         </div>
     );
