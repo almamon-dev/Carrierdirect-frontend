@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Mail, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Mail, ArrowLeft, CheckCircle2, AlertCircle, ExternalLink, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import LogoBlack from '../../../../assets/Images/LogoBlack.png';
 import LogoWhite from '../../../../assets/Images/Logo.png';
@@ -26,6 +26,15 @@ export default function ForgotPasswordPage() {
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isResending, setIsResending] = useState(false);
+    const [resendCooldown, setResendCooldown] = useState(0);
+    const [resendStatus, setResendStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+    useEffect(() => {
+        if (resendCooldown <= 0) return;
+        const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+        return () => clearTimeout(timer);
+    }, [resendCooldown]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -40,11 +49,13 @@ export default function ForgotPasswordPage() {
         }
 
         setError('');
+        setResendStatus(null);
         setIsLoading(true);
 
         try {
             await apiClient.post(ENDPOINTS.AUTH.FORGOT_PASSWORD, { email: trimmedEmail });
             setIsSubmitted(true);
+            setResendCooldown(60);
         } catch (err: any) {
             console.error('Forgot password error:', err);
             const apiMsg = err.response?.data?.message || err.message || 'Failed to send reset link. Please try again.';
@@ -53,6 +64,33 @@ export default function ForgotPasswordPage() {
             setIsLoading(false);
         }
     };
+
+    const handleResend = async () => {
+        const trimmedEmail = email.trim();
+        if (!trimmedEmail || isResending || resendCooldown > 0) return;
+
+        setIsResending(true);
+        setResendStatus(null);
+        try {
+            await apiClient.post(ENDPOINTS.AUTH.FORGOT_PASSWORD, { email: trimmedEmail });
+            setResendCooldown(60);
+            setResendStatus({ type: 'success', text: 'A new password reset link has been sent to your email.' });
+        } catch (err: any) {
+            const apiMsg = err.response?.data?.message || err.message || 'Failed to resend reset link. Please try again.';
+            setResendStatus({ type: 'error', text: apiMsg });
+        } finally {
+            setIsResending(false);
+        }
+    };
+
+    const lowerEmail = email.trim().toLowerCase();
+    const inboxUrl = lowerEmail.endsWith('@gmail.com')
+        ? 'https://mail.google.com'
+        : lowerEmail.endsWith('@outlook.com') || lowerEmail.endsWith('@hotmail.com') || lowerEmail.endsWith('@live.com')
+        ? 'https://outlook.live.com'
+        : lowerEmail.endsWith('@yahoo.com')
+        ? 'https://mail.yahoo.com'
+        : null;
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50/50 relative p-4 sm:p-6 font-sans antialiased">
@@ -141,32 +179,78 @@ export default function ForgotPasswordPage() {
                             <h2 className="text-2xl font-bold text-slate-800 mb-2">
                                 Check Your Email
                             </h2>
-                            <p className="text-sm text-gray-500 mb-6 leading-relaxed max-w-md mx-auto">
-                                We've sent a password reset link to <span className="font-bold text-slate-800 font-mono text-sm">{maskEmail(email)}</span>. Please check your inbox and follow the link.
+                            <p className="text-sm text-gray-500 mb-5 leading-relaxed max-w-md mx-auto">
+                                We've sent a password reset link to{' '}
+                                <span className="font-bold text-slate-800 font-mono text-sm">{maskEmail(email)}</span>.
+                                Please check your inbox and click the link (valid for 2 hours).
                             </p>
-                            
+
+                            {resendStatus && (
+                                <div
+                                    className={`mb-4 p-3 rounded-md border text-xs font-medium flex items-center gap-2 text-left ${
+                                        resendStatus.type === 'success'
+                                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                            : 'bg-red-50 border-red-200 text-red-700'
+                                    }`}
+                                >
+                                    {resendStatus.type === 'success' ? (
+                                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                                    ) : (
+                                        <AlertCircle className="w-4 h-4 shrink-0" />
+                                    )}
+                                    <span>{resendStatus.text}</span>
+                                </div>
+                            )}
+
                             <div className="p-4 bg-orange-50/60 border border-orange-100 rounded-md text-xs text-gray-600 mb-6 text-left">
                                 <p className="font-bold text-slate-800 mb-1">Didn't receive the email?</p>
-                                <p>Check your spam/junk folder or request a new reset link.</p>
+                                <p>Check your spam or junk folder, verify the email address above, or click Resend Link below.</p>
                             </div>
 
-                            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                            <div className="flex flex-wrap gap-2.5 justify-center">
+                                {inboxUrl && (
+                                    <a
+                                        href={inboxUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-4 py-2 bg-slate-900 text-white rounded-md text-xs font-bold hover:bg-slate-800 transition-colors inline-flex items-center gap-1.5"
+                                    >
+                                        Open Inbox
+                                        <ExternalLink className="w-3.5 h-3.5" />
+                                    </a>
+                                )}
                                 <button
-                                    onClick={() => {
-                                        setIsSubmitted(false);
-                                        setError('');
-                                    }}
-                                    className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-xs font-bold hover:bg-gray-50 transition-colors cursor-pointer"
+                                    type="button"
+                                    onClick={handleResend}
+                                    disabled={isResending || resendCooldown > 0}
+                                    className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-xs font-bold hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                                 >
-                                    Resend Link
+                                    <RefreshCw className={`w-3.5 h-3.5 ${isResending ? 'animate-spin' : ''}`} />
+                                    {isResending
+                                        ? 'Sending...'
+                                        : resendCooldown > 0
+                                        ? `Resend in ${resendCooldown}s`
+                                        : 'Resend Link'}
                                 </button>
                                 <Link
                                     to="/web/login"
-                                    className="px-6 py-2 bg-[#FF4A1F] text-white rounded-md text-xs font-bold hover:bg-[#E03E15] transition-colors inline-block text-center"
+                                    className="px-5 py-2 bg-[#FF4A1F] text-white rounded-md text-xs font-bold hover:bg-[#E03E15] transition-colors inline-flex items-center justify-center"
                                 >
                                     Back to Login
                                 </Link>
                             </div>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setIsSubmitted(false);
+                                    setResendStatus(null);
+                                    setError('');
+                                }}
+                                className="mt-4 text-xs font-semibold text-slate-500 hover:text-[#FF4A1F] underline cursor-pointer"
+                            >
+                                Try a different email address
+                            </button>
                         </div>
                     )}
 
