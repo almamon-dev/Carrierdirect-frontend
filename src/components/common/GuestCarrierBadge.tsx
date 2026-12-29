@@ -8,12 +8,12 @@ interface GuestCarrierBadgeProps {
 export const GuestCarrierBadge: React.FC<GuestCarrierBadgeProps> = ({ className = '' }) => {
     return (
         <span
-            title="Guest Carrier Data — Directly invited by you for this shipment with temporary scoped access."
+            title="Guest Carrier — Directly invited by you for this shipment with temporary scoped access."
+            aria-label="Guest Carrier"
             className={`relative inline-flex items-center group/guest shrink-0 ${className}`}
         >
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-orange-50 text-[#ea580c] border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800/70 leading-none cursor-default">
+            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-orange-50 text-[#ea580c] border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800/70 cursor-default">
                 <UserCheck size={10} className="shrink-0" />
-                <span>Guest</span>
             </span>
 
             <span
