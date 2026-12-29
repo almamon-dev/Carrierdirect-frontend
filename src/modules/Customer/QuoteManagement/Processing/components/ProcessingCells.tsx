@@ -3,24 +3,35 @@ import { formatStandardAddress, formatCompactRoute } from "@/utils/addressFormat
 import React from 'react';
 import { formatDisplayDate } from '@/lib/utils';
 import { buildSecureQuoteUrl } from '@/utils/urlSecurity';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 
 export const ProcessingRequestIdCell: React.FC<{ row: any; onNavigate: (path: string) => void }> = ({ row, onNavigate }) => {
     const rawId = row.rawId || row.id;
     const reqText = row.requestId || (rawId ? (String(rawId).startsWith('REQ-') ? rawId : `REQ-${String(rawId).padStart(4, '0')}`) : 'REQ-0000');
     const dateVal = row.createdAt || row.date || row.created_at;
+    const isGuest = Boolean(
+        row.is_guest_invited ||
+        row.is_guest_supplier ||
+        row.preferred_supplier_invitation ||
+        row.rawData?.is_guest_invited ||
+        row.rawData?.preferred_supplier_invitation
+    );
 
     return (
         <div className="flex flex-col justify-center min-h-[26px]">
-            <button
-                type="button"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onNavigate(buildSecureQuoteUrl('view', rawId));
-                }}
-                className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] text-left whitespace-nowrap cursor-pointer text-[13.5px] tracking-tight transition-colors leading-none"
-            >
-                {reqText}
-            </button>
+            <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onNavigate(buildSecureQuoteUrl('view', rawId));
+                    }}
+                    className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] text-left whitespace-nowrap cursor-pointer text-[13.5px] tracking-tight transition-colors leading-none"
+                >
+                    {reqText}
+                </button>
+                {isGuest && <GuestCarrierBadge />}
+            </div>
             {dateVal && (
                 <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1 leading-none whitespace-nowrap">
                     {formatDisplayDate(dateVal)}

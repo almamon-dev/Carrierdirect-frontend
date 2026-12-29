@@ -181,6 +181,11 @@ export const useCustomerNegotiations = () => {
                         canWithdraw,
                         isMyOffer,
                         waitingForResponse,
+                        is_guest_supplier: Boolean(
+                            n.is_guest_supplier ||
+                            n.supplier?.is_guest_supplier ||
+                            n.supplier_access_mode === 'shipment_scoped'
+                        ),
                         raw: n,
                     };
                 });

@@ -130,6 +130,13 @@ export function useProcessingRequests() {
                             createdAt: r.created_at || r.requested_date || r.date,
                             additionalNotes: r.additional_notes || '',
                             budget: r.budget ? (String(r.budget).includes('€') || String(r.budget).includes('$') || String(r.budget).includes('৳') ? String(r.budget) : `€ ${Number(r.budget).toLocaleString()}`) : 'Negotiable',
+                            is_guest_invited: Boolean(
+                                r.is_guest_invited ||
+                                r.preferred_supplier_invitation ||
+                                r.invitation_mode === 'preferred_supplier' ||
+                                matchingQuotes.some(q => q.is_guest_supplier || q.supplier?.is_guest_supplier || q.supplier_access_mode === 'shipment_scoped')
+                            ),
+                            preferred_supplier_invitation: r.preferred_supplier_invitation || null,
                             rawData: r,
                         };
 
