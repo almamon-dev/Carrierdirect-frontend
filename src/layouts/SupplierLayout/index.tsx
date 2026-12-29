@@ -199,9 +199,6 @@ export default function SupplierLayout() {
                             <div className="flex items-center gap-3">
                                 <img src={LogoBlack} alt="CarrierDirect" className="h-9 object-contain dark:hidden" />
                                 <img src={LogoWhite} alt="CarrierDirect" className="h-9 object-contain hidden dark:block" />
-                                <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
-                                    Guest Carrier
-                                </span>
                             </div>
 
                             <nav className="hidden md:flex items-center gap-5 h-full">
@@ -238,7 +235,7 @@ export default function SupplierLayout() {
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             >
                                 <LogOut className="w-3.5 h-3.5" />
                                 Log Out

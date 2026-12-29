@@ -186,7 +186,7 @@ export default function GuestInvoicePage() {
                                         : '/supplier/guest-workspace'
                                 )
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
                         >
                             Go to Shipment Workspace
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -198,7 +198,7 @@ export default function GuestInvoicePage() {
                             type="button"
                             onClick={handleCompletePayment}
                             disabled={paying}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
                         >
                             {paying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ExternalLink className="w-3.5 h-3.5" />}
                             Pay {formattedAmount}
@@ -208,7 +208,7 @@ export default function GuestInvoicePage() {
                     <button
                         type="button"
                         onClick={() => window.print()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1b2027] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1b2027] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
                     >
                         <Printer className="w-3.5 h-3.5 text-slate-500" />
                         Print
@@ -218,7 +218,7 @@ export default function GuestInvoicePage() {
                         type="button"
                         onClick={handleDownloadPdf}
                         disabled={downloading}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#172B3F] hover:bg-[#1e3750] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#172B3F] hover:bg-[#1e3750] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
                     >
                         {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                         Download PDF

@@ -299,7 +299,7 @@ export default function GuestWorkspacePage() {
                         <button
                             type="button"
                             onClick={() => navigate('/supplier/guest-workspace')}
-                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                         >
                             All Shipments ({items.length})
                         </button>
@@ -311,7 +311,7 @@ export default function GuestWorkspacePage() {
                             const enc = activeInv?.inviteToken ? encryptId(activeInv.inviteToken) : '';
                             navigate(enc ? `/supplier/guest-invoice/${enc}` : '/supplier/guest-invoice');
                         }}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                     >
                         <Receipt className="w-3.5 h-3.5 text-[#ff4a1f]" />
                         Access Invoice
@@ -320,7 +320,7 @@ export default function GuestWorkspacePage() {
                         type="button"
                         onClick={() => loadWorkspace(true)}
                         disabled={refreshing}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-60 transition-colors"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-60 transition-colors"
                     >
                         <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#ff4a1f]' : ''}`} />
                         Refresh
@@ -500,7 +500,7 @@ export default function GuestWorkspacePage() {
                                                         const enc = encryptId(item.inviteToken || item.quoteRequestId);
                                                         navigate(enc ? `/supplier/guest-invoice/${enc}` : '/supplier/guest-invoice');
                                                     }}
-                                                    className="w-full h-10 px-4 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                                                    className="w-full h-10 px-4 rounded-md bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
                                                 >
                                                     Pay {item.currency} {Number(item.accessFeeAmount || 0).toFixed(2)} Access Fee to Unlock
                                                 </button>
@@ -513,7 +513,7 @@ export default function GuestWorkspacePage() {
                                                     <button
                                                         type="button"
                                                         disabled
-                                                        className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
+                                                        className="w-full h-9 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
                                                     >
                                                         <Lock className="w-3.5 h-3.5" />
                                                         Chat with Customer
@@ -521,7 +521,7 @@ export default function GuestWorkspacePage() {
                                                     <button
                                                         type="button"
                                                         disabled
-                                                        className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
+                                                        className="w-full h-9 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
                                                     >
                                                         <Lock className="w-3.5 h-3.5" />
                                                         Submit Quote
