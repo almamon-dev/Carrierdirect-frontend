@@ -165,7 +165,7 @@ export default function GuestInvoicePage() {
     return (
         <div className="p-4 sm:p-6 max-w-7xl mx-auto font-sans antialiased pb-16">
             {/* Simple Action Header */}
-            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 print:hidden">
+            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 print:hidden">
                 <div>
                     <h1 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         Payment &amp; Access Invoice
