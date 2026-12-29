@@ -18,19 +18,27 @@ export const NegotiationQuoteIdCell: React.FC<{ row: CustomerNegotiationItem | a
     const quoteText = row.quoteId || row.quote_id || (rawId ? (String(rawId).startsWith('QT-') ? rawId : `QT-${String(rawId).padStart(4, '0')}`) : 'QT-0000');
     const rawReq = row.requestId ? String(row.requestId).replace('REQ-', '') : (row.quote_request_id || row.quote_request?.id || '');
     const reqText = row.requestId || row.request_id || (rawReq ? `REQ-${String(rawReq).padStart(4, '0')}` : '');
+    const isGuest = Boolean(
+        row.is_guest_supplier ||
+        row.supplier?.is_guest_supplier ||
+        row.supplier?.supplier_access_mode === 'shipment_scoped'
+    );
 
     return (
         <div className="flex flex-col justify-center min-h-[26px]">
-            <button
-                type="button"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onNavigate(`/customer/quotes/negotiation/conversation/${encryptId(rawId)}`);
-                }}
-                className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] text-left whitespace-nowrap cursor-pointer text-[13px] tracking-tight transition-colors leading-none"
-            >
-                {quoteText}
-            </button>
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onNavigate(`/customer/quotes/negotiation/conversation/${encryptId(rawId)}`);
+                    }}
+                    className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] text-left whitespace-nowrap cursor-pointer text-[13px] tracking-tight transition-colors leading-none"
+                >
+                    {quoteText}
+                </button>
+                {isGuest && <GuestCarrierBadge />}
+            </div>
             {reqText && (
                 <button
                     type="button"
