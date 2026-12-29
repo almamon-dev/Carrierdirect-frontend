@@ -10,16 +10,25 @@ export const RequestIdCell: React.FC<{ row: CustomerQuoteRequestItem; onNavigate
     const reqText = row.id ? (String(row.id).startsWith('REQ-') ? row.id : `REQ-${String(row.id).padStart(4, '0')}`) : 'REQ-0000';
     const rawId = row.rawId || String(row.id).replace('REQ-', '');
     const dateVal = row.date || row.created_at;
+    const isGuestInvited = Boolean(
+        (row as any).is_guest_invited ||
+        (row as any).is_guest_supplier ||
+        (row as any).preferred_supplier_invitation ||
+        (row as any).target_supplier?.is_guest_supplier
+    );
 
     return (
         <div className="flex flex-col justify-center min-h-[26px]">
-            <button
-                type="button"
-                onClick={() => onNavigate(`/customer/quotes/create/view/${rawId}`)}
-                className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] text-left whitespace-nowrap cursor-pointer text-[13.5px] tracking-tight transition-colors leading-none"
-            >
-                {reqText}
-            </button>
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
+                <button
+                    type="button"
+                    onClick={() => onNavigate(`/customer/quotes/create/view/${rawId}`)}
+                    className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#ff4a1f] dark:hover:text-[#ff4a1f] text-left whitespace-nowrap cursor-pointer text-[13.5px] tracking-tight transition-colors leading-none"
+                >
+                    {reqText}
+                </button>
+                {isGuestInvited && <GuestCarrierBadge />}
+            </div>
             {dateVal && (
                 <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1 leading-none whitespace-nowrap">
                     {formatDisplayDate(dateVal)}
@@ -31,13 +40,11 @@ export const RequestIdCell: React.FC<{ row: CustomerQuoteRequestItem; onNavigate
 
 export const TitleCell: React.FC<{ row: CustomerQuoteRequestItem }> = ({ row }) => {
     const title = row.title || row.request_title || row.requestTitle || '—';
-    const isGuestInvited = Boolean((row as any).is_guest_invited || (row as any).preferred_supplier_invitation);
     return (
         <div className="flex items-center gap-2 min-w-0 w-full pr-1 min-h-[26px]" title={title}>
             <span className="font-bold text-slate-900 dark:text-slate-100 text-[13.5px] truncate block leading-normal">
                 {title}
             </span>
-            {isGuestInvited && <GuestCarrierBadge />}
         </div>
     );
 };

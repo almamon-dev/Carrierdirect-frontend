@@ -11,7 +11,7 @@ export const getCustomerColumns = (navigate: (path: string) => void): Column<Cus
     { 
         id: 'id', 
         label: 'Request ID', 
-        className: 'w-[110px] whitespace-nowrap',
+        className: 'w-[135px] min-w-[130px] whitespace-nowrap',
         sortable: true,
         render: (row) => <RequestIdCell row={row} onNavigate={navigate} />,
         skeleton: () => (
