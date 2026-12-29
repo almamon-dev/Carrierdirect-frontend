@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import apiClient from '@/lib/axios';
 import { encryptId, decryptId } from '@/lib/encryption';
@@ -862,11 +863,15 @@ export default function GuestWorkspacePage() {
                 />
             )}
 
-            {bankModalTarget && (
-                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            {bankModalTarget && createPortal(
+                <div
+                    onClick={() => !isBankSubmitting && setBankModalTarget(null)}
+                    className="fixed inset-0 z-[999999] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+                >
                     <form
                         onSubmit={handleSubmitBankPayout}
-                        className="w-full max-w-md bg-white dark:bg-[#181c24] border border-slate-200 dark:border-slate-800 rounded-[2px] shadow-xl p-5 space-y-4"
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full max-w-md bg-white dark:bg-[#181c24] border border-slate-200 dark:border-slate-800 rounded-[2px] shadow-2xl p-5 space-y-4"
                     >
                         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                             <div>
@@ -960,7 +965,8 @@ export default function GuestWorkspacePage() {
                             </button>
                         </div>
                     </form>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );
