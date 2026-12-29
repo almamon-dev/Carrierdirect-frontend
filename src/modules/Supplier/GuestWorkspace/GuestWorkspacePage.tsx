@@ -89,36 +89,9 @@ export default function GuestWorkspacePage() {
     const [isPodSubmitting, setIsPodSubmitting] = useState(false);
     const [payingInviteToken, setPayingInviteToken] = useState<string | null>(null);
 
-    const handleStartAccessPayment = async (item: GuestShipmentCard) => {
-        if (!item.inviteToken) {
-            navigate('/supplier/guest-invoice');
-            return;
-        }
-        setPayingInviteToken(item.inviteToken);
-        try {
-            const res: any = await apiClient.post(
-                `/auth/supplier-invite/${encodeURIComponent(item.inviteToken)}/checkout`,
-                {}
-            );
-            const url = res?.data?.checkout_url || res?.checkout_url;
-            if (url) {
-                window.location.href = url;
-                return;
-            }
-            toast({
-                title: 'Payment Error',
-                description: 'Checkout URL was not returned. Please try from the Payment Invoice tab.',
-                variant: 'destructive',
-            });
-        } catch (err: any) {
-            toast({
-                title: 'Payment Failed',
-                description: err?.response?.data?.message || err?.message || 'Unable to start payment checkout.',
-                variant: 'destructive',
-            });
-        } finally {
-            setPayingInviteToken(null);
-        }
+    const handleStartAccessPayment = (item: GuestShipmentCard) => {
+        const enc = item.inviteToken ? encryptId(item.inviteToken) : '';
+        navigate(enc ? `/supplier/guest-checkout/${enc}` : '/supplier/guest-checkout');
     };
 
     const loadWorkspace = useCallback(async (isRefresh = false) => {

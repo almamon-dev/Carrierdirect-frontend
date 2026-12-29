@@ -69,7 +69,8 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
                     if (
                         user.guest_access_fee_required &&
                         !location.pathname.startsWith('/supplier/guest-invoice') &&
-                        !location.pathname.startsWith('/supplier/guest-workspace')
+                        !location.pathname.startsWith('/supplier/guest-workspace') &&
+                        !location.pathname.startsWith('/supplier/guest-checkout')
                     ) {
                         return <Navigate to="/supplier/guest-workspace" replace />;
                     }

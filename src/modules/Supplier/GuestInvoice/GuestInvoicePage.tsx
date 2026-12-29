@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import apiClient from '@/lib/axios';
-import { decryptId } from '@/lib/encryption';
+import { encryptId, decryptId } from '@/lib/encryption';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import {
     ArrowRight,
@@ -110,21 +110,10 @@ export default function GuestInvoicePage() {
         }
     };
 
-    const handleCompletePayment = async () => {
+    const handleCompletePayment = () => {
         if (!invoice?.token) return;
-        setPaying(true);
-        setError('');
-        try {
-            const res: any = await apiClient.post(`/auth/supplier-invite/${encodeURIComponent(invoice.token)}/checkout`, {});
-            const url = res?.data?.checkout_url || res?.checkout_url;
-            if (url) {
-                window.location.href = url;
-            }
-        } catch (err: any) {
-            setError(err?.data?.message || err?.message || 'Unable to start payment checkout.');
-        } finally {
-            setPaying(false);
-        }
+        const enc = encryptId(invoice.token);
+        navigate(enc ? `/supplier/guest-checkout/${enc}` : '/supplier/guest-checkout');
     };
 
     if (loading) {
