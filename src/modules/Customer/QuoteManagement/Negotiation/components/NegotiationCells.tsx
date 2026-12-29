@@ -1,6 +1,7 @@
 import { StandardRouteCell } from '@/components/common/StandardRouteCell';
 import { formatStandardAddress, formatStandardRoute, formatCompactRoute } from "@/utils/addressFormatter";
 import React from 'react';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 import { CustomerNegotiationItem } from '../types';
 import { encryptId } from '@/lib/encryption';
 import { 
@@ -72,6 +73,11 @@ export const SupplierCell: React.FC<{ row: CustomerNegotiationItem | any }> = ({
     const avatarUrl = row.customerAvatar || row.supplierAvatar || row.supplier?.profile_picture;
     const hasValidUrl = Boolean(avatarUrl && (avatarUrl.startsWith('http') || avatarUrl.startsWith('/storage') || avatarUrl.startsWith('data:') || avatarUrl.includes('.')));
     const name = row.supplier?.full_name || row.supplier?.name || row.customer || row.supplier || row.supplierName || row.supplier_name || 'Supplier';
+    const isGuest = Boolean(
+        row.is_guest_supplier ||
+        row.supplier?.is_guest_supplier ||
+        row.supplier?.supplier_access_mode === 'shipment_scoped'
+    );
     const initial = name ? name.charAt(0).toUpperCase() : 'S';
 
     return (
@@ -93,6 +99,7 @@ export const SupplierCell: React.FC<{ row: CustomerNegotiationItem | any }> = ({
             <span className="font-bold text-slate-900 dark:text-slate-100 text-[13px] whitespace-nowrap">
                 {name}
             </span>
+            {isGuest && <GuestCarrierBadge />}
         </div>
     );
 };

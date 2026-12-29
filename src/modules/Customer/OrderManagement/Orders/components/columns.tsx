@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Column } from '@/components/tables/data-table';
 import { StatusBadge, StatusCategory } from '@/components/common/StatusBadge';
 import { StandardRouteCell } from '@/components/common/StandardRouteCell';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 import { encryptId } from '@/lib/encryption';
 import { Check, Copy, ShieldCheck, Truck, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -86,13 +87,20 @@ const DriverSupplierCell: React.FC<{ row: any }> = ({ row }) => {
         'Verified Supplier';
 
     const isVerified = row.carrier_verified ?? row.supplier?.is_verified ?? true;
+    const isGuest = Boolean(
+        row.is_guest_supplier ||
+        row.supplier?.is_guest_supplier ||
+        row.supplier?.supplier_access_mode === 'shipment_scoped'
+    );
     const avatar = row.carrier_avatar || row.supplier_avatar || row.supplier?.profile_picture;
     const initial = driverName ? driverName.charAt(0).toUpperCase() : (supplierName ? supplierName.charAt(0).toUpperCase() : 'D');
 
     return (
         <div className="flex items-center gap-2 min-h-[32px] min-w-0 pr-1" title={driverName ? `Driver: ${driverName} (${supplierName})` : `Supplier: ${supplierName}`}>
             <div className={`w-7 h-7 min-w-[28px] rounded-full flex items-center justify-center text-[10.5px] font-bold shrink-0 overflow-hidden aspect-square border ${
-                driverName 
+                isGuest
+                    ? 'bg-orange-50 text-[#ff4a1f] dark:bg-orange-950/50 dark:text-orange-300 border-orange-200/80 dark:border-orange-800'
+                    : driverName 
                     ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-200/80 dark:border-blue-800' 
                     : 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200/80 dark:border-amber-800'
             }`}>
@@ -104,9 +112,11 @@ const DriverSupplierCell: React.FC<{ row: any }> = ({ row }) => {
             </div>
 
             <div className="flex flex-col min-w-0 max-w-[210px]">
-                {/* 1. Driver Name (Primary) */}
+                {/* 1. Driver Name or Guest Carrier Badge */}
                 <div className="flex items-center gap-1.5 min-w-0">
-                    {driverName ? (
+                    {isGuest ? (
+                        <GuestCarrierBadge />
+                    ) : driverName ? (
                         <span className="font-bold text-slate-900 dark:text-slate-100 text-[12.5px] truncate block leading-tight">
                             {driverName}
                         </span>
@@ -118,12 +128,12 @@ const DriverSupplierCell: React.FC<{ row: any }> = ({ row }) => {
                     )}
                 </div>
 
-                {/* 2. Supplier Name (Subtext without redundant label) */}
+                {/* 2. Supplier Name */}
                 <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate leading-tight mt-0.5" title={supplierName}>
                     <span className="truncate text-slate-500 dark:text-slate-400 hover:text-[#ff4a1f] transition-colors">
                         {supplierName}
                     </span>
-                    {isVerified && (
+                    {!isGuest && isVerified && (
                         <span title="CMR Verified Supplier" className="inline-flex shrink-0">
                             <ShieldCheck size={11} className="text-emerald-500" />
                         </span>
