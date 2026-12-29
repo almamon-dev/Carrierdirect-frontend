@@ -111,11 +111,16 @@ const DriverSupplierCell: React.FC<{ row: any }> = ({ row }) => {
                 )}
             </div>
 
-            <div className="flex flex-col min-w-0 max-w-[210px]">
-                {/* 1. Driver Name or Guest Carrier Badge */}
+            <div className="flex flex-col min-w-0 max-w-[220px]">
+                {/* 1. Driver Name or Guest Carrier Name + Badge */}
                 <div className="flex items-center gap-1.5 min-w-0">
                     {isGuest ? (
-                        <GuestCarrierBadge />
+                        <>
+                            <span className="font-bold text-slate-900 dark:text-slate-100 text-[12.5px] truncate block leading-tight">
+                                {row.supplier?.name || supplierName}
+                            </span>
+                            <GuestCarrierBadge />
+                        </>
                     ) : driverName ? (
                         <span className="font-bold text-slate-900 dark:text-slate-100 text-[12.5px] truncate block leading-tight">
                             {driverName}
@@ -128,10 +133,14 @@ const DriverSupplierCell: React.FC<{ row: any }> = ({ row }) => {
                     )}
                 </div>
 
-                {/* 2. Supplier Name */}
+                {/* 2. Supplier / Company Name */}
                 <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate leading-tight mt-0.5" title={supplierName}>
-                    <span className="truncate text-slate-500 dark:text-slate-400 hover:text-[#ff4a1f] transition-colors">
-                        {supplierName}
+                    <span className="truncate text-slate-500 dark:text-slate-400">
+                        {isGuest
+                            ? (row.supplier?.company_name && row.supplier?.company_name !== row.supplier?.name
+                                ? row.supplier.company_name
+                                : 'Direct Carrier')
+                            : supplierName}
                     </span>
                     {!isGuest && isVerified && (
                         <span title="CMR Verified Supplier" className="inline-flex shrink-0">

@@ -79,7 +79,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
 
     if (!isOpen) return null;
 
-    const currentIdx = STEPS.findIndex((s) => s.id === normalizedCurrent);
+    const currentIdx = visibleSteps.findIndex((s) => s.id === normalizedCurrent);
 
     const handleSave = async () => {
         if (!selectedStatus || selectedStatus === normalizedCurrent) return;
@@ -122,7 +122,7 @@ export const OrderStatusModal: React.FC<OrderStatusModalProps> = ({
                             <button
                                 key={step.id}
                                 type="button"
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || isPastCompleted}
                                 onClick={() => setSelectedStatus(step.id)}
                                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[5px] border text-left transition-all cursor-pointer disabled:opacity-50 ${
                                     isSelectedNew
