@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Eye, MessageSquare, Copy, Check, Navigation, FileCheck, Star, FileText, UserCheck, RefreshCw, CreditCard, UploadCloud } from 'lucide-react';
 import { SupplierOrderItem } from '../types';
+import { TOKEN_CONFIG } from '@/config/auth';
 
 interface OrderActionsMenuProps {
     isOpen: boolean;
@@ -66,6 +67,16 @@ export const OrderActionsMenu: React.FC<OrderActionsMenuProps> = ({
     const docUrl = row?.pod_document_url || row?.pod_file_url || (row as any)?.invoice_url || (row as any)?.document_url;
     const hasDoc = Boolean(docUrl);
     const hasPayment = Boolean(row?.total_amount || (row as any)?.gross_amount || (row as any)?.payment_status || (row as any)?.escrow_status);
+    const isGuestSupplier = (() => {
+        try {
+            const raw = localStorage.getItem(TOKEN_CONFIG.userKey) || localStorage.getItem('user');
+            if (!raw) return false;
+            const u = JSON.parse(raw);
+            return u?.user_type === 'supplier' && u?.supplier_access_mode === 'shipment_scoped';
+        } catch {
+            return false;
+        }
+    })();
 
     return createPortal(
         <>
@@ -115,12 +126,14 @@ export const OrderActionsMenu: React.FC<OrderActionsMenuProps> = ({
                     />
                 )}
 
-                {/* 4. Track Delivery — when available */}
-                <MenuItem
-                    icon={<Navigation size={14} className="text-slate-400 shrink-0" />}
-                    label="Track Delivery"
-                    onClick={() => { onClose(); onTrackOrder(); }}
-                />
+                {/* 4. Track Delivery — hidden for guest suppliers (no GPS) */}
+                {!isGuestSupplier && (
+                    <MenuItem
+                        icon={<Navigation size={14} className="text-slate-400 shrink-0" />}
+                        label="Track Delivery"
+                        onClick={() => { onClose(); onTrackOrder(); }}
+                    />
+                )}
 
                 {/* View Customer Details / Chat */}
                 <MenuItem
@@ -149,8 +162,8 @@ export const OrderActionsMenu: React.FC<OrderActionsMenuProps> = ({
                     />
                 )}
 
-                {/* 7. View Payment / Escrow Details */}
-                {hasPayment && (
+                {/* 7. View Payment / Escrow Details — hidden for guest suppliers */}
+                {!isGuestSupplier && hasPayment && (
                     <MenuItem
                         icon={<CreditCard size={14} className="text-emerald-500 shrink-0" />}
                         label="View Payment / Escrow Details"
@@ -162,8 +175,8 @@ export const OrderActionsMenu: React.FC<OrderActionsMenuProps> = ({
                     />
                 )}
 
-                {/* 8. Download Order Documents — when available */}
-                {hasDoc && (
+                {/* 8. Download Order Documents — hidden for guest suppliers */}
+                {!isGuestSupplier && hasDoc && (
                     <MenuItem
                         icon={<FileText size={14} className="text-slate-400 shrink-0" />}
                         label="Download Order Documents"
@@ -183,25 +196,29 @@ export const OrderActionsMenu: React.FC<OrderActionsMenuProps> = ({
                     />
                 )}
 
-                <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
+                {!isGuestSupplier && (
+                    <>
+                        <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
 
-                <button
-                    type="button"
-                    className="w-full text-left px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 flex items-center gap-2.5 transition-colors font-medium cursor-pointer"
-                    onClick={onCopyId}
-                >
-                    {copied ? (
-                        <>
-                            <Check size={14} className="text-emerald-500 shrink-0" />
-                            <span className="text-emerald-600 font-semibold">Copied!</span>
-                        </>
-                    ) : (
-                        <>
-                            <Copy size={14} className="text-slate-400 shrink-0" />
-                            <span>Copy Job ID</span>
-                        </>
-                    )}
-                </button>
+                        <button
+                            type="button"
+                            className="w-full text-left px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 flex items-center gap-2.5 transition-colors font-medium cursor-pointer"
+                            onClick={onCopyId}
+                        >
+                            {copied ? (
+                                <>
+                                    <Check size={14} className="text-emerald-500 shrink-0" />
+                                    <span className="text-emerald-600 font-semibold">Copied!</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Copy size={14} className="text-slate-400 shrink-0" />
+                                    <span>Copy Job ID</span>
+                                </>
+                            )}
+                        </button>
+                    </>
+                )}
             </div>
         </>,
         document.body
