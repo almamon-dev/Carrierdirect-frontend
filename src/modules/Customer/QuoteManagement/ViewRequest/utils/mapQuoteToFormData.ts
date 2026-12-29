@@ -131,5 +131,7 @@ export function mapQuoteToFormData(q: any, cleanId: string) {
         invoice: q.invoice_url || q.invoice_path
             ? { name: 'Commercial_Invoice.pdf', url: q.invoice_url || q.invoice_path }
             : (q.invoice || null),
+        isGuestInvited: Boolean(q.is_guest_invited || q.preferred_supplier_invitation),
+        preferredSupplierInvitation: q.preferred_supplier_invitation || null,
     };
 }

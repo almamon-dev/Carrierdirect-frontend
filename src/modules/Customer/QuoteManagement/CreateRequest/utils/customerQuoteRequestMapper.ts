@@ -118,6 +118,8 @@ export const mapCustomerQuoteRequestItems = (rawItems: any[], allReceivedQuotes:
             load: q.load_type || q.type_of_pallets || 'Pallets',
             vehicle: q.vehicle_type || 'Covered Van',
             weight: q.weight ? `${q.weight} KG` : '—',
+            is_guest_invited: Boolean(q.is_guest_invited || q.preferred_supplier_invitation),
+            preferred_supplier_invitation: q.preferred_supplier_invitation || null,
             rawData: q,
         };
     });

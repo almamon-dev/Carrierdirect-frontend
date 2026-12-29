@@ -118,6 +118,48 @@ export default function ViewRequestForm() {
                 </div>
             </div>
 
+            {/* Invited Guest Carrier Status Card */}
+            {formData.preferredSupplierInvitation && (() => {
+                const inv = formData.preferredSupplierInvitation;
+                const isAccepted = inv.status === 'accepted' || Boolean(inv.accepted_at) || Boolean(inv.is_paid) || Boolean(inv.has_quoted);
+                const isPaid = Boolean(inv.is_paid);
+                const hasQuoted = Boolean(inv.has_quoted);
+                return (
+                    <div className="mb-5 bg-white dark:bg-slate-900 border border-orange-200 dark:border-orange-900/60 rounded-lg p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
+                                    Invited Guest Carrier
+                                </span>
+                                <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                    {inv.supplier_name}
+                                    {inv.supplier_company ? ` (${inv.supplier_company})` : ''}
+                                </span>
+                            </div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5">
+                                <span>{inv.supplier_email}</span>
+                                {inv.supplier_phone && <span>• {inv.supplier_phone}</span>}
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800">
+                                ✓ Invited
+                            </span>
+                            <span className={`px-2.5 py-1 rounded-full border ${isAccepted ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800'}`}>
+                                {isAccepted ? '✓ Accepted (Logged In)' : '⏳ Pending Acceptance'}
+                            </span>
+                            <span className={`px-2.5 py-1 rounded-full border ${isPaid ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800' : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
+                                {isPaid ? '✓ Access Fee Paid' : 'Access Fee Unpaid'}
+                            </span>
+                            <span className={`px-2.5 py-1 rounded-full border ${hasQuoted ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800' : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
+                                {hasQuoted ? '✓ Quote Submitted' : 'Awaiting Quote'}
+                            </span>
+                        </div>
+                    </div>
+                );
+            })()}
+
             {/* Layout */}
             <div className="flex flex-col lg:flex-row gap-6 items-start">
                 {/* Sidebar Navigation */}
