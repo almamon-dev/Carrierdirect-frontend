@@ -189,7 +189,7 @@ export const ActiveJobRowActions: React.FC<ActiveJobRowActionsProps> = ({
                             <span>Submit Signed POD</span>
                         </button>
 
-                        {isCompleted && (
+                        {!isGuestSupplier && isCompleted && (
                             <button
                                 type="button"
                                 className="w-full text-left px-3.5 py-2 text-xs text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 flex items-center gap-2.5 transition-colors font-semibold cursor-pointer"

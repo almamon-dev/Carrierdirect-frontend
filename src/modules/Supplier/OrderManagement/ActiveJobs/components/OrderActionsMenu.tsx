@@ -187,7 +187,7 @@ export const OrderActionsMenu: React.FC<OrderActionsMenuProps> = ({
                     />
                 )}
 
-                {isCompleted && (
+                {!isGuestSupplier && isCompleted && (
                     <MenuItem
                         icon={<Star size={14} className="text-amber-500 fill-amber-500 shrink-0" />}
                         label="Rate Customer & Shipper"
