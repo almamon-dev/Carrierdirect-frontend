@@ -237,8 +237,11 @@ export default function GuestWorkspacePage() {
             });
 
             orders.forEach((o: any) => {
-                const qrId = Number(o.quote?.quote_request_id || o.quote_request_id || 0);
-                const key = qrId || Number(o.id);
+                const explicitQrId = Number(o.quote?.quote_request_id || o.quote_request_id || o.quoteRequestId || 0);
+                const matchedByQuote = !explicitQrId && o.quote_id
+                    ? Array.from(map.values()).find((c) => c.quoteId && Number(c.quoteId) === Number(o.quote_id))?.quoteRequestId
+                    : undefined;
+                const key = explicitQrId || matchedByQuote || Number(o.id);
                 const existing = map.get(key);
                 map.set(key, {
                     quoteRequestId: key,
