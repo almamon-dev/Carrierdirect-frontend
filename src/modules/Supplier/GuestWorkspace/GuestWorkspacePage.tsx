@@ -97,6 +97,7 @@ export default function GuestWorkspacePage() {
     const [refreshing, setRefreshing] = useState(false);
     const [statusTarget, setStatusTarget] = useState<GuestShipmentCard | null>(null);
     const [podTarget, setPodTarget] = useState<PODOrderItem | null>(null);
+    const [pendingDeliveryOrderId, setPendingDeliveryOrderId] = useState<string | null>(null);
     const [isPodSubmitting, setIsPodSubmitting] = useState(false);
     const [claimingStripeOrderId, setClaimingStripeOrderId] = useState<number | null>(null);
     const [bankModalTarget, setBankModalTarget] = useState<GuestShipmentCard | null>(null);
@@ -323,6 +324,22 @@ export default function GuestWorkspacePage() {
     const handleUpdateOrderStatus = async (newStatus: string) => {
         if (!statusTarget?.orderId) return;
         const prevTarget = statusTarget;
+        if (newStatus === 'delivered') {
+            setPendingDeliveryOrderId(String(prevTarget.orderId));
+            setStatusTarget(null);
+            setPodTarget({
+                id: prevTarget.orderId!,
+                slug: String(prevTarget.orderId!),
+                order_id: prevTarget.orderNumber || `ORD-${prevTarget.orderId}`,
+                order_no: prevTarget.orderNumber || `ORD-${prevTarget.orderId}`,
+                customer_name: prevTarget.customerName,
+                route: `${prevTarget.pickup} → ${prevTarget.delivery}`,
+                status: 'Delivered',
+                status_raw: 'delivered',
+                pod_status: prevTarget.podStatus || 'not_uploaded',
+            } as PODOrderItem);
+            return;
+        }
         try {
             await apiClient.patch(`/supplier/orders/${prevTarget.orderId}/status`, { status: newStatus });
             toast({
@@ -332,19 +349,6 @@ export default function GuestWorkspacePage() {
             });
             setStatusTarget(null);
             await loadWorkspace(true);
-            if (newStatus === 'delivered') {
-                setPodTarget({
-                    id: prevTarget.orderId!,
-                    slug: String(prevTarget.orderId!),
-                    order_id: prevTarget.orderNumber || `ORD-${prevTarget.orderId}`,
-                    order_no: prevTarget.orderNumber || `ORD-${prevTarget.orderId}`,
-                    customer_name: prevTarget.customerName,
-                    route: `${prevTarget.pickup} → ${prevTarget.delivery}`,
-                    status: 'Delivered',
-                    status_raw: 'delivered',
-                    pod_status: prevTarget.podStatus || 'not_uploaded',
-                } as PODOrderItem);
-            }
         } catch (err: any) {
             toast({
                 title: 'Update Failed',
@@ -363,7 +367,13 @@ export default function GuestWorkspacePage() {
             await apiClient.post(`/supplier/orders/${cleanId}/pod-reupload`, formData, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
-            toast({ title: 'POD Uploaded', description: 'Signed Proof of Delivery submitted successfully.', variant: 'success' });
+            if (pendingDeliveryOrderId === cleanId) {
+                await apiClient.patch(`/supplier/orders/${cleanId}/status`, { status: 'delivered' });
+                setPendingDeliveryOrderId(null);
+                toast({ title: 'POD Uploaded & Delivered', description: 'Signed Proof of Delivery submitted and shipment marked as Delivered.', variant: 'success' });
+            } else {
+                toast({ title: 'POD Uploaded', description: 'Signed Proof of Delivery submitted successfully.', variant: 'success' });
+            }
             await loadWorkspace(true);
             return true;
         } catch (err: any) {
@@ -858,7 +868,10 @@ export default function GuestWorkspacePage() {
                     orders={[podTarget]}
                     initialOrder={podTarget}
                     isSubmitting={isPodSubmitting}
-                    onClose={() => setPodTarget(null)}
+                    onClose={() => {
+                        setPodTarget(null);
+                        setPendingDeliveryOrderId(null);
+                    }}
                     onUpload={handleUploadPod}
                 />
             )}

@@ -37,6 +37,7 @@ export default function ActiveJobs() {
     const isGuestSupplier = checkIsGuestSupplier();
     const [statusTarget, setStatusTarget] = useState<SupplierOrder | null>(null);
     const [podTarget, setPodTarget] = useState<PODOrderItem | null>(null);
+    const [pendingDeliveryOrderId, setPendingDeliveryOrderId] = useState<string | null>(null);
     const [isPodSubmitting, setIsPodSubmitting] = useState(false);
 
     const {
@@ -78,14 +79,17 @@ export default function ActiveJobs() {
         if (!statusTarget) return;
         const prevTarget = statusTarget;
         const cleanId = String(prevTarget.raw?.id || prevTarget.slug || prevTarget.id).replace('ORD-', '');
+        if (newStatus === 'delivered') {
+            setPendingDeliveryOrderId(cleanId);
+            setStatusTarget(null);
+            openPodModalForRow(prevTarget);
+            return;
+        }
         try {
             await apiClient.patch(`/supplier/orders/${cleanId}/status`, { status: newStatus });
             toast({ title: 'Status Updated', description: `Order status updated to ${newStatus.replace(/_/g, ' ')}.`, variant: 'success' });
             setStatusTarget(null);
             await fetchOrders(true);
-            if (newStatus === 'delivered') {
-                openPodModalForRow(prevTarget);
-            }
         } catch (err: any) {
             toast({ title: 'Update Failed', description: err?.response?.data?.message || 'Could not update order status.', variant: 'destructive' });
         }
@@ -100,7 +104,13 @@ export default function ActiveJobs() {
             await apiClient.post(`/supplier/orders/${cleanId}/pod-reupload`, formData, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
-            toast({ title: 'POD Uploaded', description: 'Signed Proof of Delivery submitted successfully.', variant: 'success' });
+            if (pendingDeliveryOrderId === cleanId) {
+                await apiClient.patch(`/supplier/orders/${cleanId}/status`, { status: 'delivered' });
+                setPendingDeliveryOrderId(null);
+                toast({ title: 'POD Uploaded & Delivered', description: 'Signed Proof of Delivery submitted and shipment marked as Delivered.', variant: 'success' });
+            } else {
+                toast({ title: 'POD Uploaded', description: 'Signed Proof of Delivery submitted successfully.', variant: 'success' });
+            }
             await fetchOrders(true);
             return true;
         } catch (err: any) {
@@ -320,7 +330,10 @@ export default function ActiveJobs() {
                     orders={[podTarget]}
                     initialOrder={podTarget}
                     isSubmitting={isPodSubmitting}
-                    onClose={() => setPodTarget(null)}
+                    onClose={() => {
+                        setPodTarget(null);
+                        setPendingDeliveryOrderId(null);
+                    }}
                     onUpload={handleUploadPod}
                 />
             )}
