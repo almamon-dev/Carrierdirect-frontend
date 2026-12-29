@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import type { Stripe } from '@stripe/stripe-js';
 import {
     ArrowLeft,
     CheckCircle2,
     CreditCard,
+    ExternalLink,
     Lock,
     MapPin,
     ShieldCheck,
-    Truck,
     Loader2,
 } from 'lucide-react';
 import apiClient from '@/lib/axios';
@@ -43,6 +44,8 @@ const GuestStripeCardForm: React.FC<{
     const elements = useElements();
     const [agreedTerms, setAgreedTerms] = useState(true);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [isElementReady, setIsElementReady] = useState(false);
+    const [elementLoadFailed, setElementLoadFailed] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
 
     const formattedAmount = `${info.currency} ${Number(info.amount || 0).toFixed(2)}`;
@@ -147,7 +150,42 @@ const GuestStripeCardForm: React.FC<{
                         </div>
                     )}
 
-                    <PaymentElement options={{ layout: 'tabs' }} />
+                    {!isElementReady && !elementLoadFailed && (
+                        <div className="space-y-3 animate-pulse py-1">
+                            <div className="h-10 bg-slate-100 dark:bg-slate-800/70 rounded-[2px]" />
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="h-10 bg-slate-100 dark:bg-slate-800/70 rounded-[2px]" />
+                                <div className="h-10 bg-slate-100 dark:bg-slate-800/70 rounded-[2px]" />
+                            </div>
+                        </div>
+                    )}
+
+                    {elementLoadFailed ? (
+                        <div className="rounded-[2px] border border-amber-200 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-xs text-amber-800 dark:text-amber-200 space-y-2.5">
+                            <p className="font-semibold">Card form could not be embedded in this browser.</p>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    const res: any = await apiClient.post(
+                                        `/auth/supplier-invite/${encodeURIComponent(info.token)}/checkout`,
+                                        {}
+                                    );
+                                    const url = res?.data?.checkout_url || res?.checkout_url;
+                                    if (url) window.location.href = url;
+                                }}
+                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] text-white font-bold cursor-pointer"
+                            >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                                Continue to Secure Stripe Checkout
+                            </button>
+                        </div>
+                    ) : (
+                        <PaymentElement
+                            options={{ layout: 'tabs' }}
+                            onReady={() => setIsElementReady(true)}
+                            onLoadError={() => setElementLoadFailed(true)}
+                        />
+                    )}
                 </div>
             </div>
 
@@ -220,7 +258,7 @@ export default function GuestAccessCheckoutPage() {
     const [info, setInfo] = useState<GuestCheckoutInfo | null>(null);
     const [clientSecret, setClientSecret] = useState<string>('');
     const [paymentIntentId, setPaymentIntentId] = useState<string>('');
-    const [stripePromise, setStripePromise] = useState<ReturnType<typeof getStripe> | null>(null);
+    const [stripeInstance, setStripeInstance] = useState<Stripe | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -251,15 +289,20 @@ export default function GuestAccessCheckoutPage() {
                 }
 
                 setInfo(inv);
-                const sp = getStripe();
-                setStripePromise(sp);
-
-                const piRes: any = await apiClient.post(
-                    `/auth/supplier-invite/${encodeURIComponent(inv.token)}/payment-intent`,
-                    {}
-                );
-                const piData = piRes?.data?.data || piRes?.data || piRes;
+                const [loadedStripe, piRes] = await Promise.all([
+                    getStripe(),
+                    apiClient.post(`/auth/supplier-invite/${encodeURIComponent(inv.token)}/payment-intent`, {}),
+                ]);
                 if (cancelled) return;
+
+                if (!loadedStripe) {
+                    setError('Stripe publishable key is not configured. You can still pay via Stripe Hosted Checkout.');
+                    setLoading(false);
+                    return;
+                }
+                setStripeInstance(loadedStripe);
+
+                const piData = (piRes as any)?.data?.data || (piRes as any)?.data || piRes;
 
                 if (piData?.already_paid) {
                     navigate(inv.shipment?.id ? `/supplier/guest-workspace/${inv.shipment.id}` : '/supplier/guest-workspace', {
@@ -305,39 +348,68 @@ export default function GuestAccessCheckoutPage() {
     }
 
     return (
-        <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4 font-sans antialiased pb-16">
-            <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+        <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5 font-sans antialiased pb-16">
+            {/* Customer-style Checkout Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                            Complete Access Fee Payment
+                        </h1>
+                        {info?.shipment?.id && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[11px] font-semibold font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+                                REQ-{String(info.shipment.id).padStart(4, '0')}
+                            </span>
+                        )}
+                    </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Unlock chat, quotation, and shipment management
+                    </p>
+                </div>
+
+                <div className="flex items-center gap-2.5 self-start sm:self-auto">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/40">
+                        <ShieldCheck size={14} className="text-emerald-500" />
+                        <span>Secured by Stripe</span>
+                    </span>
                     <button
                         type="button"
                         onClick={() =>
                             navigate(info?.shipment?.id ? `/supplier/guest-workspace/${info.shipment.id}` : '/supplier/guest-workspace')
                         }
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#ff4a1f] transition-colors cursor-pointer"
                     >
                         <ArrowLeft className="w-3.5 h-3.5" />
-                        Back
+                        Back to Shipment
                     </button>
-                    <div>
-                        <h1 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <Truck className="w-4 h-4 text-[#ff4a1f]" />
-                            Complete Access Fee Payment
-                        </h1>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            Unlock chat, quotation, and shipment management
-                        </p>
-                    </div>
                 </div>
             </div>
 
             {error && (
-                <div className="rounded-[2px] border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
-                    {error}
+                <div className="rounded-[2px] border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 px-4 py-3 text-xs text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-3">
+                    <span>{error}</span>
+                    {info?.token && (
+                        <button
+                            type="button"
+                            onClick={async () => {
+                                const res: any = await apiClient.post(
+                                    `/auth/supplier-invite/${encodeURIComponent(info.token)}/checkout`,
+                                    {}
+                                );
+                                const url = res?.data?.checkout_url || res?.checkout_url;
+                                if (url) window.location.href = url;
+                            }}
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] text-white font-bold cursor-pointer"
+                        >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Pay via Stripe Checkout
+                        </button>
+                    )}
                 </div>
             )}
 
-            {info && clientSecret && stripePromise && (
-                <Elements stripe={stripePromise} options={{ clientSecret }}>
+            {info && clientSecret && stripeInstance && (
+                <Elements stripe={stripeInstance} options={{ clientSecret, appearance: { theme: 'stripe' } }}>
                     <GuestStripeCardForm
                         info={info}
                         paymentIntentId={paymentIntentId}
