@@ -1,8 +1,31 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Download, FileText, X, ExternalLink, ShieldCheck } from 'lucide-react';
 import Button from '@/components/ui/button';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { PODOrderItem } from '../types';
+
+function extractCleanPodFileName(raw?: string, fallbackOrderId?: string | number): string {
+    const fallback = `Signed_POD_${fallbackOrderId || 'Order'}.pdf`;
+    if (!raw || !raw.trim()) return fallback;
+    try {
+        if (raw.includes('path=')) {
+            const queryPart = raw.includes('?') ? raw.split('?')[1] : raw;
+            const pathParam = new URLSearchParams(queryPart).get('path');
+            if (pathParam) {
+                const decoded = decodeURIComponent(pathParam).split('?')[0];
+                const base = decoded.split('/').filter(Boolean).pop();
+                if (base) return base;
+            }
+        }
+        const clean = raw.split('?')[0].split('#')[0];
+        const base = clean.split('/').filter(Boolean).pop();
+        if (base && base !== 'signed') return base;
+    } catch {
+        // Fallback below
+    }
+    return fallback;
+}
 
 interface PODPreviewModalProps {
     isOpen: boolean;
@@ -30,10 +53,22 @@ export const PODPreviewModal: React.FC<PODPreviewModalProps> = ({
         }
     };
 
-    return (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-[9999] animate-in fade-in duration-100 font-sans">
+    const cleanFileName = extractCleanPodFileName(
+        order.pod_file_name || order.pod_document_url || order.pod_file_url,
+        order.order_id || order.id
+    );
+    const driverLabel = (order.driver_name || order.driver || '').trim();
+    const hasRealDriver = Boolean(driverLabel && driverLabel !== '-' && driverLabel !== 'Unassigned');
+
+    return createPortal(
+        <div
+            onClick={onClose}
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-[999999] animate-in fade-in duration-100 font-sans"
+        >
             <div
-    className="bg-white dark:bg-[#1e2329] rounded-lg max-w-lg w-full p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4 text-left">
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white dark:bg-[#1e2329] rounded-lg max-w-lg w-full p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4 text-left"
+            >
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5">
                     <div className="flex items-center gap-2.5">
@@ -61,12 +96,14 @@ export const PODPreviewModal: React.FC<PODPreviewModalProps> = ({
                         <span className="text-slate-500 dark:text-slate-400 font-medium">Customer / Shipper:</span>
                         <strong className="text-slate-900 dark:text-slate-100 font-semibold">{order.customer_name}</strong>
                     </div>
-                    <div className="flex justify-between items-center py-0.5">
-                        <span className="text-slate-500 dark:text-slate-400 font-medium">Assigned Driver:</span>
-                        <strong className="text-slate-900 dark:text-slate-100 font-semibold">
-                            {order.driver_name || order.driver} ({order.vehicle_plate})
-                        </strong>
-                    </div>
+                    {hasRealDriver && (
+                        <div className="flex justify-between items-center py-0.5">
+                            <span className="text-slate-500 dark:text-slate-400 font-medium">Assigned Driver:</span>
+                            <strong className="text-slate-900 dark:text-slate-100 font-semibold">
+                                {driverLabel}{order.vehicle_plate ? ` (${order.vehicle_plate})` : ''}
+                            </strong>
+                        </div>
+                    )}
                     <div className="flex justify-between items-center py-0.5">
                         <span className="text-slate-500 dark:text-slate-400 font-medium">Delivery Route:</span>
                         <strong className="text-slate-900 dark:text-slate-100 font-semibold">{order.route}</strong>
@@ -83,9 +120,9 @@ export const PODPreviewModal: React.FC<PODPreviewModalProps> = ({
                     <div className="w-12 h-12 mx-auto bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center">
                         <FileText size={24} />
                     </div>
-                    <div>
-                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                            {order.pod_file_name || `Signed_POD_${order.order_id || order.id}.pdf`}
+                    <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate max-w-full px-2" title={cleanFileName}>
+                            {cleanFileName}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1 mt-0.5">
                             <ShieldCheck size={13} className="text-emerald-500" />
@@ -127,7 +164,8 @@ export const PODPreviewModal: React.FC<PODPreviewModalProps> = ({
                     </div>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 
