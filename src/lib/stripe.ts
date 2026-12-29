@@ -13,6 +13,8 @@ export async function fetchStripePublicKey(): Promise<string | null> {
     try {
         const res: any = await apiClient.get("/stripe/public-key");
         const key =
+            res?.publishable_key ||
+            res?.key ||
             res?.data?.publishable_key ||
             res?.data?.key ||
             res?.data?.data?.publishable_key ||

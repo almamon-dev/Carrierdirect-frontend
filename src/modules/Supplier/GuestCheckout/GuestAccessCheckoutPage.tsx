@@ -289,10 +289,21 @@ export default function GuestAccessCheckoutPage() {
                 }
 
                 setInfo(inv);
-                const [loadedStripe, piRes] = await Promise.all([
-                    getStripe(),
-                    apiClient.post(`/auth/supplier-invite/${encodeURIComponent(inv.token)}/payment-intent`, {}),
-                ]);
+                const piRes: any = await apiClient.post(
+                    `/auth/supplier-invite/${encodeURIComponent(inv.token)}/payment-intent`,
+                    {}
+                );
+                if (cancelled) return;
+
+                const piData = piRes?.data?.data || piRes?.data || piRes;
+                if (piData?.already_paid) {
+                    navigate(inv.shipment?.id ? `/supplier/guest-workspace/${inv.shipment.id}` : '/supplier/guest-workspace', {
+                        replace: true,
+                    });
+                    return;
+                }
+
+                const loadedStripe = await getStripe(piData?.publishable_key);
                 if (cancelled) return;
 
                 if (!loadedStripe) {
@@ -301,8 +312,6 @@ export default function GuestAccessCheckoutPage() {
                     return;
                 }
                 setStripeInstance(loadedStripe);
-
-                const piData = (piRes as any)?.data?.data || (piRes as any)?.data || piRes;
 
                 if (piData?.already_paid) {
                     navigate(inv.shipment?.id ? `/supplier/guest-workspace/${inv.shipment.id}` : '/supplier/guest-workspace', {
