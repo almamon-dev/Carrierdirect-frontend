@@ -299,7 +299,7 @@ export default function GuestWorkspacePage() {
                         <button
                             type="button"
                             onClick={() => navigate('/supplier/guest-workspace')}
-                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                         >
                             All Shipments ({items.length})
                         </button>
@@ -320,7 +320,7 @@ export default function GuestWorkspacePage() {
                         type="button"
                         onClick={() => loadWorkspace(true)}
                         disabled={refreshing}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-60 transition-colors"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-60 transition-colors"
                     >
                         <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#ff4a1f]' : ''}`} />
                         Refresh
@@ -329,7 +329,7 @@ export default function GuestWorkspacePage() {
             </div>
 
             {visibleItems.length === 0 ? (
-                <div className="bg-white dark:bg-[#181c24] rounded-md border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+                <div className="bg-white dark:bg-[#181c24] rounded-[2px] border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
                     <Package className="w-8 h-8 text-slate-400 mx-auto" />
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">No invited shipments found</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -367,7 +367,7 @@ export default function GuestWorkspacePage() {
                                 className="space-y-4"
                             >
                                 {/* Card 1: Separate 5-Step Progress Stepper Card */}
-                                <div className="bg-white dark:bg-[#181c24] rounded-xl border border-slate-200 dark:border-slate-800 px-6 py-5 shadow-2xs">
+                                <div className="bg-white dark:bg-[#181c24] rounded-[2px] border border-slate-200 dark:border-slate-800 px-6 py-5 shadow-2xs">
                                     <div className="grid grid-cols-5 gap-2 relative">
                                         <div className="hidden sm:block absolute top-4 left-[10%] right-[10%] h-[2px] bg-slate-200 dark:bg-slate-700" />
                                         {STEP_LABELS.map((label, idx) => {
@@ -419,7 +419,7 @@ export default function GuestWorkspacePage() {
                                 </div>
 
                                 {/* Card 2: 2-Column Shipment Details & Right Action Box */}
-                                <div className="bg-white dark:bg-[#181c24] rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs flex flex-col lg:flex-row gap-6 justify-between">
+                                <div className="bg-white dark:bg-[#181c24] rounded-[2px] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs flex flex-col lg:flex-row gap-6 justify-between">
                                     {/* Left Column: Shipment Info */}
                                     <div className="flex-1 space-y-4">
                                         <div className="space-y-2">
@@ -472,7 +472,7 @@ export default function GuestWorkspacePage() {
 
                                     {/* Right Column: Action Box */}
                                     <div
-                                        className={`w-full lg:w-[340px] shrink-0 rounded-xl border p-4 sm:p-5 flex flex-col justify-between gap-3 ${
+                                        className={`w-full lg:w-[340px] shrink-0 rounded-[2px] border p-4 sm:p-5 flex flex-col justify-between gap-3 ${
                                             item.accessFeeRequired
                                                 ? 'bg-orange-50/60 dark:bg-orange-950/20 border-orange-200/80 dark:border-orange-900/50'
                                                 : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
@@ -500,7 +500,7 @@ export default function GuestWorkspacePage() {
                                                         const enc = encryptId(item.inviteToken || item.quoteRequestId);
                                                         navigate(enc ? `/supplier/guest-invoice/${enc}` : '/supplier/guest-invoice');
                                                     }}
-                                                    className="w-full h-10 px-4 rounded-md bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                                                    className="w-full h-10 px-4 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
                                                 >
                                                     Pay {item.currency} {Number(item.accessFeeAmount || 0).toFixed(2)} Access Fee to Unlock
                                                 </button>
@@ -513,7 +513,7 @@ export default function GuestWorkspacePage() {
                                                     <button
                                                         type="button"
                                                         disabled
-                                                        className="w-full h-9 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
+                                                        className="w-full h-9 px-3 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
                                                     >
                                                         <Lock className="w-3.5 h-3.5" />
                                                         Chat with Customer
@@ -521,7 +521,7 @@ export default function GuestWorkspacePage() {
                                                     <button
                                                         type="button"
                                                         disabled
-                                                        className="w-full h-9 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
+                                                        className="w-full h-9 px-3 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
                                                     >
                                                         <Lock className="w-3.5 h-3.5" />
                                                         Submit Quote
@@ -576,7 +576,7 @@ export default function GuestWorkspacePage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => navigate(`/supplier/quotes/requests/${encryptId(item.quoteRequestId)}`)}
-                                                            className="w-full h-9 px-3.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                            className="w-full h-9 px-3.5 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                                                         >
                                                             <FileText className="w-3.5 h-3.5" />
                                                             Submit Quote
@@ -588,7 +588,7 @@ export default function GuestWorkspacePage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => navigate('/supplier/quotes/my-quotes')}
-                                                            className="w-full h-9 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                            className="w-full h-9 px-3 rounded-[2px] bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                                                         >
                                                             <FileText className="w-3.5 h-3.5" />
                                                             View My Quote
@@ -600,7 +600,7 @@ export default function GuestWorkspacePage() {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setStatusTarget(item)}
-                                                                className="w-full h-9 px-3 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                                className="w-full h-9 px-3 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                                                             >
                                                                 <RefreshCw className="w-3.5 h-3.5" />
                                                                 Update Status
@@ -620,7 +620,7 @@ export default function GuestWorkspacePage() {
                                                                         pod_status: item.podStatus || 'not_uploaded',
                                                                     } as PODOrderItem)
                                                                 }
-                                                                className="w-full h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                                className="w-full h-9 px-3 rounded-[2px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                                                             >
                                                                 <Upload className="w-3.5 h-3.5" />
                                                                 {item.hasPod ? 'Replace POD' : 'Upload POD'}
@@ -632,7 +632,7 @@ export default function GuestWorkspacePage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => navigate(`/supplier/orders/details/${encryptId(item.orderId!)}`)}
-                                                            className="w-full h-9 px-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                            className="w-full h-9 px-3 rounded-[2px] border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                                                         >
                                                             <CheckCircle2 className="w-3.5 h-3.5" />
                                                             View Completed Order
@@ -642,7 +642,7 @@ export default function GuestWorkspacePage() {
                                                     <button
                                                         type="button"
                                                         onClick={() => navigate('/supplier/messages')}
-                                                        className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 cursor-pointer"
+                                                        className="w-full h-9 px-3 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 cursor-pointer"
                                                     >
                                                         <MessageSquare className="w-3.5 h-3.5 text-[#ff4a1f]" />
                                                         Chat with Customer

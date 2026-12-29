@@ -186,7 +186,7 @@ export default function GuestInvoicePage() {
                                         : '/supplier/guest-workspace'
                                 )
                             }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
                         >
                             Go to Shipment Workspace
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -198,7 +198,7 @@ export default function GuestInvoicePage() {
                             type="button"
                             onClick={handleCompletePayment}
                             disabled={paying}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
                         >
                             {paying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ExternalLink className="w-3.5 h-3.5" />}
                             Pay {formattedAmount}
@@ -208,7 +208,7 @@ export default function GuestInvoicePage() {
                     <button
                         type="button"
                         onClick={() => window.print()}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1b2027] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1b2027] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
                     >
                         <Printer className="w-3.5 h-3.5 text-slate-500" />
                         Print
@@ -218,7 +218,7 @@ export default function GuestInvoicePage() {
                         type="button"
                         onClick={handleDownloadPdf}
                         disabled={downloading}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#172B3F] hover:bg-[#1e3750] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#172B3F] hover:bg-[#1e3750] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
                     >
                         {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                         Download PDF
@@ -227,13 +227,13 @@ export default function GuestInvoicePage() {
             </div>
 
             {error && (
-                <div className="w-full mb-3 rounded-md border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 px-3.5 py-2 text-xs text-red-700 dark:text-red-300">
+                <div className="w-full mb-3 rounded-[2px] border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 px-3.5 py-2 text-xs text-red-700 dark:text-red-300">
                     {error}
                 </div>
             )}
 
             {/* Clean Flat Invoice Sheet */}
-            <div className="w-full bg-white dark:bg-[#1b2027] rounded-md border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-5">
+            <div className="w-full bg-white dark:bg-[#1b2027] rounded-[2px] border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-5">
                 {/* Paper Header (matches InvoicePaperDetails) */}
                 <div className="flex justify-between items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
                     <div>
@@ -241,7 +241,7 @@ export default function GuestInvoicePage() {
                             <span className="text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                                 Carrier<span className="text-[#FF5A1F]">Direct</span>
                             </span>
-                            <span className="text-[9.5px] font-bold text-[#FF5A1F] uppercase tracking-wider bg-orange-50 dark:bg-[#FF5A1F]/15 px-1.5 py-0.5 rounded-[2px] border border-orange-200/80 dark:border-[#FF5A1F]/30 ml-1">
+                            <span className="text-[9.5px] font-bold text-[#FF5A1F] tracking-wide bg-orange-50 dark:bg-[#FF5A1F]/15 px-1.5 py-0.5 rounded-[2px] border border-orange-200/80 dark:border-[#FF5A1F]/30 ml-1">
                                 Guest Access
                             </span>
                         </div>
@@ -258,8 +258,8 @@ export default function GuestInvoicePage() {
 
                     <div className="text-right space-y-1">
                         <div>
-                            <span className="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 dark:bg-slate-800/80 px-2 py-0.5 rounded-[2px] border border-slate-200 dark:border-slate-700 inline-block">
-                                ACCESS INVOICE
+                            <span className="text-[9.5px] font-bold text-slate-500 tracking-wide bg-slate-50 dark:bg-slate-800/80 px-2 py-0.5 rounded-[2px] border border-slate-200 dark:border-slate-700 inline-block">
+                                Access Invoice
                             </span>
                             <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight mt-1">
                                 {invoice.invoice_number}
@@ -294,7 +294,7 @@ export default function GuestInvoicePage() {
                 {/* Clean Flat Billed To & Shipment Info */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-1 text-xs border-b border-slate-100 dark:border-slate-800 pb-5">
                     <div className="space-y-1">
-                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1.5">
+                        <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1.5 mb-1.5">
                             <Building2 size={12} className="text-[#FF5A1F]" /> Billed To
                         </span>
                         <p className="font-bold text-slate-900 dark:text-slate-100 text-sm">
@@ -314,7 +314,7 @@ export default function GuestInvoicePage() {
                     </div>
 
                     <div className="space-y-1">
-                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1.5">
+                        <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1.5 mb-1.5">
                             <Truck size={12} className="text-[#FF5A1F]" /> Shipment &amp; Payment
                         </span>
                         <p className="font-bold text-slate-900 dark:text-slate-100 text-sm">

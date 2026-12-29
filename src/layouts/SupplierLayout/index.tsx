@@ -235,7 +235,7 @@ export default function SupplierLayout() {
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             >
                                 <LogOut className="w-3.5 h-3.5" />
                                 Log Out
