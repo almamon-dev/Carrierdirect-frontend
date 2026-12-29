@@ -193,24 +193,26 @@ export default function SupplierLayout() {
     if (authUser?.supplier_access_mode === 'shipment_scoped' && authUser?.guest_access_fee_required) {
         return (
             <div className="min-h-screen bg-slate-50 dark:bg-[#0e1117] flex flex-col font-sans antialiased">
-                <header className="h-16 bg-white dark:bg-[#12161c] border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <img src={LogoBlack} alt="CarrierDirect" className="h-9 object-contain dark:hidden" />
-                        <img src={LogoWhite} alt="CarrierDirect" className="h-9 object-contain hidden dark:block" />
-                        <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
-                            Guest Carrier
-                        </span>
+                <header className="h-16 bg-white dark:bg-[#12161c] border-b border-slate-200 dark:border-slate-800">
+                    <div className="h-full max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <img src={LogoBlack} alt="CarrierDirect" className="h-9 object-contain dark:hidden" />
+                            <img src={LogoWhite} alt="CarrierDirect" className="h-9 object-contain hidden dark:block" />
+                            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
+                                Guest Carrier
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                            <LogOut className="w-3.5 h-3.5" />
+                            Log Out
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                    >
-                        <LogOut className="w-3.5 h-3.5" />
-                        Log Out
-                    </button>
                 </header>
-                <main className="flex-1 flex items-start justify-center pt-6 sm:pt-10 px-4">
+                <main className="flex-1 flex items-start justify-center pt-6 sm:pt-10">
                     <div className="w-full max-w-5xl">
                         <Outlet />
                     </div>
