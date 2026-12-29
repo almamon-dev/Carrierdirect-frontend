@@ -87,6 +87,39 @@ export default function GuestWorkspacePage() {
     const [statusTarget, setStatusTarget] = useState<GuestShipmentCard | null>(null);
     const [podTarget, setPodTarget] = useState<PODOrderItem | null>(null);
     const [isPodSubmitting, setIsPodSubmitting] = useState(false);
+    const [payingInviteToken, setPayingInviteToken] = useState<string | null>(null);
+
+    const handleStartAccessPayment = async (item: GuestShipmentCard) => {
+        if (!item.inviteToken) {
+            navigate('/supplier/guest-invoice');
+            return;
+        }
+        setPayingInviteToken(item.inviteToken);
+        try {
+            const res: any = await apiClient.post(
+                `/auth/supplier-invite/${encodeURIComponent(item.inviteToken)}/checkout`,
+                {}
+            );
+            const url = res?.data?.checkout_url || res?.checkout_url;
+            if (url) {
+                window.location.href = url;
+                return;
+            }
+            toast({
+                title: 'Payment Error',
+                description: 'Checkout URL was not returned. Please try from the Payment Invoice tab.',
+                variant: 'destructive',
+            });
+        } catch (err: any) {
+            toast({
+                title: 'Payment Failed',
+                description: err?.response?.data?.message || err?.message || 'Unable to start payment checkout.',
+                variant: 'destructive',
+            });
+        } finally {
+            setPayingInviteToken(null);
+        }
+    };
 
     const loadWorkspace = useCallback(async (isRefresh = false) => {
         if (isRefresh) setRefreshing(true);
@@ -522,13 +555,20 @@ export default function GuestWorkspacePage() {
 
                                                 <button
                                                     type="button"
-                                                    onClick={() => {
-                                                        const enc = encryptId(item.inviteToken || item.quoteRequestId);
-                                                        navigate(enc ? `/supplier/guest-invoice/${enc}` : '/supplier/guest-invoice');
-                                                    }}
-                                                    className="w-full h-10 px-4 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                                                    disabled={payingInviteToken === item.inviteToken}
+                                                    onClick={() => handleStartAccessPayment(item)}
+                                                    className="w-full h-10 px-4 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] disabled:opacity-60 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
                                                 >
-                                                    Pay {item.currency} {Number(item.accessFeeAmount || 0).toFixed(2)} Access Fee to Unlock
+                                                    {payingInviteToken === item.inviteToken ? (
+                                                        <>
+                                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                                            Redirecting to Payment...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            Pay {item.currency} {Number(item.accessFeeAmount || 0).toFixed(2)} Access Fee to Unlock
+                                                        </>
+                                                    )}
                                                 </button>
 
                                                 <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
