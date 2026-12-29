@@ -69,13 +69,39 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 service_areas: false,
             };
 
-            const minimalGuestPaths = new Set<string>([
-                '/supplier/guest-workspace',
-                '/supplier/guest-invoice',
-                ...(perms.chat ? ['/supplier/messages'] : []),
-            ]);
+            const isPathAllowed = (path?: string, groupName?: string): boolean => {
+                if (!path && !groupName) return false;
+                if (path === '/supplier/subscription') return false;
+                if (path === '/supplier/dashboard') return false;
+                if (path === '/supplier/guest-workspace') return true;
+                if (path === '/supplier/settings') return false;
+                if (path === '/supplier/orders/assign-driver') return false;
+                if (path === '/supplier/notifications') return false;
+                if (path?.startsWith('/supplier/guest-invoice')) return true;
+                if (path === '/supplier/messages') return Boolean(perms.chat);
+                if (groupName === 'Quotes' || path?.startsWith('/supplier/quotes')) return Boolean(perms.quotes);
+                if (groupName === 'Order Management' || path?.startsWith('/supplier/orders')) return Boolean(perms.orders);
+                if (path === '/supplier/availability/routes') return Boolean(perms.service_areas);
+                if (path?.startsWith('/supplier/availability')) return Boolean(perms.drivers);
+                if (groupName === 'Team Management' || path?.startsWith('/supplier/team')) return Boolean(perms.team);
+                if (groupName === 'Finance' || path?.startsWith('/supplier/wallet') || path?.startsWith('/supplier/finance')) return Boolean(perms.finance);
+                return false;
+            };
 
-            return rawNavItems.filter((item: any) => item.path && minimalGuestPaths.has(item.path));
+            const scopedItems: any[] = [];
+            rawNavItems.forEach((item: any) => {
+                if (item.group && Array.isArray(item.items)) {
+                    const allowedSubs = item.items.filter((sub: any) => isPathAllowed(sub.path, item.group));
+                    if (allowedSubs.length > 0) {
+                        scopedItems.push({ ...item, items: allowedSubs });
+                    }
+                    return;
+                }
+                if (isPathAllowed(item.path, item.group)) {
+                    scopedItems.push(item);
+                }
+            });
+            return scopedItems;
         }
 
         if (currentUser.user_type === 'supplier' || currentUser.user_type === 'admin') {
