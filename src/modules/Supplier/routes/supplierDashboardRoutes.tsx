@@ -16,6 +16,7 @@ export const supplierDashboardRoutes: RouteObject[] = [
     { path: '', element: <Navigate to="/supplier/dashboard" replace /> },
     { path: 'dashboard', element: <Dashboard /> },
     { path: 'guest-workspace', element: <GuestWorkspacePage /> },
+    { path: 'guest-workspace/:shipmentId', element: <GuestWorkspacePage /> },
     { path: 'guest-invoice', element: <GuestInvoicePage /> },
     { path: 'guest-invoice/:token', element: <GuestInvoicePage /> },
     { 

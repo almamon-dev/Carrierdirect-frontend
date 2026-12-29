@@ -139,7 +139,11 @@ export const useLoginForm = () => {
 
             setTimeout(() => {
                 if (userObj?.supplier_access_mode === 'shipment_scoped') {
-                    navigate('/supplier/guest-workspace');
+                    const redirectParam = new URLSearchParams(window.location.search).get('redirect') || '';
+                    const isSafeGuestRedirect =
+                        redirectParam.startsWith('/supplier/guest-workspace') ||
+                        redirectParam.startsWith('/supplier/guest-invoice');
+                    navigate(isSafeGuestRedirect ? redirectParam : '/supplier/guest-workspace');
                 } else {
                     navigate(isProfileCompleted ? '/supplier/dashboard' : '/supplier/complete-profile');
                 }

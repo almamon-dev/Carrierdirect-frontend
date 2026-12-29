@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import apiClient from '@/lib/axios';
-import { encryptId } from '@/lib/encryption';
+import { encryptId, decryptId } from '@/lib/encryption';
 import { toast } from '@/hooks/use-toast';
 import { OrderStatusModal } from '../OrderManagement/Details/components/OrderStatusModal';
 import { PODUploadModal } from '../OrderManagement/POD/components/PODUploadModal';
@@ -75,6 +75,9 @@ function resolveStepIndex(item: GuestShipmentCard): number {
 
 export default function GuestWorkspacePage() {
     const navigate = useNavigate();
+    const { shipmentId } = useParams<{ shipmentId?: string }>();
+    const parsedShipmentId = shipmentId ? Number(decryptId(shipmentId) || shipmentId) : null;
+    const targetShipmentId = parsedShipmentId && !isNaN(parsedShipmentId) ? parsedShipmentId : null;
     const [items, setItems] = useState<GuestShipmentCard[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -171,23 +174,35 @@ export default function GuestWorkspacePage() {
                 });
             });
 
-            if (map.size === 0 && invRes.status === 'fulfilled') {
-                const inv = invRes.value?.data?.data || invRes.value?.data || invRes.value;
-                if (inv && inv.shipment?.id) {
-                    map.set(Number(inv.shipment.id), {
-                        quoteRequestId: Number(inv.shipment.id),
-                        title: inv.shipment.title || `Shipment #${inv.shipment.id}`,
-                        pickup: inv.shipment.pickup_address || 'Origin',
-                        delivery: inv.shipment.delivery_address || 'Destination',
-                        pickupDate: inv.shipment.pickup_date,
-                        vehicleType: inv.shipment.vehicle_type,
-                        customerName: inv.customer?.name || 'Customer',
-                        currency: inv.currency || 'EUR',
-                        accessFeeRequired: !inv.is_paid,
-                        accessFeeAmount: Number(inv.amount ?? 0),
-                        inviteToken: inv.token,
-                    });
-                }
+            if (invRes.status === 'fulfilled') {
+                const invPayload = invRes.value?.data?.data || invRes.value?.data || invRes.value;
+                const invList: any[] = Array.isArray(invPayload?.invitations)
+                    ? invPayload.invitations
+                    : invPayload && invPayload.shipment?.id
+                    ? [invPayload]
+                    : [];
+
+                invList.forEach((inv: any) => {
+                    const qrId = Number(inv?.shipment?.id || 0);
+                    if (!qrId) return;
+                    const existing = map.get(qrId);
+                    if (!existing || !inv.is_paid) {
+                        map.set(qrId, {
+                            ...(existing || {}),
+                            quoteRequestId: qrId,
+                            title: existing?.title || inv.shipment?.title || `Shipment #${qrId}`,
+                            pickup: existing?.pickup || inv.shipment?.pickup_address || 'Origin',
+                            delivery: existing?.delivery || inv.shipment?.delivery_address || 'Destination',
+                            pickupDate: existing?.pickupDate || inv.shipment?.pickup_date,
+                            vehicleType: existing?.vehicleType || inv.shipment?.vehicle_type,
+                            customerName: existing?.customerName || inv.customer?.name || 'Customer',
+                            currency: existing?.currency || inv.currency || 'EUR',
+                            accessFeeRequired: !inv.is_paid,
+                            accessFeeAmount: Number(inv.amount ?? 0),
+                            inviteToken: inv.token,
+                        });
+                    }
+                });
             }
 
             setItems(Array.from(map.values()));
@@ -256,6 +271,10 @@ export default function GuestWorkspacePage() {
         );
     }
 
+    const visibleItems = targetShipmentId
+        ? items.filter((item) => item.quoteRequestId === targetShipmentId)
+        : items;
+
     return (
         <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-5 font-sans">
             {/* Header */}
@@ -263,7 +282,7 @@ export default function GuestWorkspacePage() {
                 <div>
                     <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <Truck className="w-5 h-5 text-[#ff4a1f]" />
-                        My Invited Shipments
+                        {targetShipmentId ? `Shipment #REQ-${String(targetShipmentId).padStart(4, '0')} Workspace` : 'My Invited Shipments'}
                     </h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         Follow the step-by-step progress below to quote, chat with the customer, update status, and upload POD.
@@ -271,9 +290,22 @@ export default function GuestWorkspacePage() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                    {targetShipmentId && items.length > 1 && (
+                        <button
+                            type="button"
+                            onClick={() => navigate('/supplier/guest-workspace')}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                            All Shipments ({items.length})
+                        </button>
+                    )}
                     <button
                         type="button"
-                        onClick={() => navigate('/supplier/guest-invoice')}
+                        onClick={() => {
+                            const activeInv = visibleItems[0];
+                            const enc = activeInv?.inviteToken ? encryptId(activeInv.inviteToken) : '';
+                            navigate(enc ? `/supplier/guest-invoice/${enc}` : '/supplier/guest-invoice');
+                        }}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                     >
                         <Receipt className="w-3.5 h-3.5 text-[#ff4a1f]" />
@@ -291,7 +323,7 @@ export default function GuestWorkspacePage() {
                 </div>
             </div>
 
-            {items.length === 0 ? (
+            {visibleItems.length === 0 ? (
                 <div className="bg-white dark:bg-[#181c24] rounded-xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
                     <Package className="w-8 h-8 text-slate-400 mx-auto" />
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">No invited shipments found</p>
@@ -301,7 +333,7 @@ export default function GuestWorkspacePage() {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    {items.map((item) => {
+                    {visibleItems.map((item) => {
                         const activeStep = resolveStepIndex(item);
                         const orderRaw = String(item.orderStatusRaw || item.orderStatus || '').toLowerCase().trim();
                         const isDelivered = orderRaw === 'delivered' || orderRaw === 'pod_uploaded';

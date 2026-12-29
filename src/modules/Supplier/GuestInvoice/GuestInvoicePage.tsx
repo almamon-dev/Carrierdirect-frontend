@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import apiClient from '@/lib/axios';
+import { decryptId } from '@/lib/encryption';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import {
     ArrowRight,
@@ -49,6 +50,10 @@ interface GuestInvoiceData {
 
 export default function GuestInvoicePage() {
     const navigate = useNavigate();
+    const { token: urlTokenParam } = useParams<{ token?: string }>();
+    const [searchParams] = useSearchParams();
+    const rawToken = urlTokenParam ? decryptId(urlTokenParam) || urlTokenParam : (searchParams.get('token') || '');
+    const rawQuoteReqId = searchParams.get('quote_request_id') || '';
     const [invoice, setInvoice] = useState<GuestInvoiceData | null>(null);
     const [loading, setLoading] = useState(true);
     const [downloading, setDownloading] = useState(false);
@@ -58,8 +63,12 @@ export default function GuestInvoicePage() {
     useEffect(() => {
         let cancelled = false;
         setLoading(true);
+        const params: Record<string, string> = {};
+        if (rawToken) params.token = rawToken;
+        if (rawQuoteReqId) params.quote_request_id = rawQuoteReqId;
+
         apiClient
-            .get('/supplier/guest-invoice')
+            .get('/supplier/guest-invoice', { params })
             .then((res: any) => {
                 if (cancelled) return;
                 setInvoice(res?.data?.data || res?.data || null);
@@ -75,13 +84,16 @@ export default function GuestInvoicePage() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [rawToken, rawQuoteReqId]);
 
     const handleDownloadPdf = async () => {
         if (!invoice) return;
         setDownloading(true);
         try {
-            const res = await apiClient.get('/supplier/guest-invoice/pdf', { responseType: 'blob' });
+            const res = await apiClient.get('/supplier/guest-invoice/pdf', {
+                params: { token: invoice.token },
+                responseType: 'blob',
+            });
             const blob = new Blob([res.data || res], { type: 'application/pdf' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -167,10 +179,16 @@ export default function GuestInvoicePage() {
                     {invoice.is_paid && (
                         <button
                             type="button"
-                            onClick={() => navigate('/supplier/guest-workspace')}
+                            onClick={() =>
+                                navigate(
+                                    invoice.shipment?.id
+                                        ? `/supplier/guest-workspace/${invoice.shipment.id}`
+                                        : '/supplier/guest-workspace'
+                                )
+                            }
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#ff4a1f] hover:bg-[#e03e16] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
                         >
-                            Go to My Shipments
+                            Go to Shipment Workspace
                             <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                     )}
