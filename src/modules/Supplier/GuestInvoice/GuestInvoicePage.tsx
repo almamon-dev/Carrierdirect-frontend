@@ -4,8 +4,10 @@ import apiClient from '@/lib/axios';
 import { encryptId, decryptId } from '@/lib/encryption';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import {
+    ArrowLeft,
     ArrowRight,
     Download,
+    Eye,
     Loader2,
     ExternalLink,
     Building2,
@@ -14,6 +16,7 @@ import {
     Phone,
     MapPin,
     Printer,
+    Receipt,
     Truck,
 } from 'lucide-react';
 
@@ -46,6 +49,7 @@ interface GuestInvoiceData {
         name: string;
         email?: string | null;
     };
+    invitations?: GuestInvoiceData[];
 }
 
 export default function GuestInvoicePage() {
@@ -54,9 +58,11 @@ export default function GuestInvoicePage() {
     const [searchParams] = useSearchParams();
     const rawToken = urlTokenParam ? decryptId(urlTokenParam) || urlTokenParam : (searchParams.get('token') || '');
     const rawQuoteReqId = searchParams.get('quote_request_id') || '';
+    const isDetailView = Boolean(rawToken || rawQuoteReqId);
     const [invoice, setInvoice] = useState<GuestInvoiceData | null>(null);
+    const [invoices, setInvoices] = useState<GuestInvoiceData[]>([]);
     const [loading, setLoading] = useState(true);
-    const [downloading, setDownloading] = useState(false);
+    const [downloading, setDownloading] = useState<string | boolean>(false);
     const [paying, setPaying] = useState(false);
     const [error, setError] = useState('');
 
@@ -71,7 +77,14 @@ export default function GuestInvoicePage() {
             .get('/supplier/guest-invoice', { params })
             .then((res: any) => {
                 if (cancelled) return;
-                setInvoice(res?.data?.data || res?.data || null);
+                const payload = res?.data?.data || res?.data || null;
+                setInvoice(payload);
+                const list = Array.isArray(payload?.invitations)
+                    ? payload.invitations
+                    : payload
+                    ? [payload]
+                    : [];
+                setInvoices(list);
             })
             .catch((err: any) => {
                 if (cancelled) return;
@@ -86,19 +99,20 @@ export default function GuestInvoicePage() {
         };
     }, [rawToken, rawQuoteReqId]);
 
-    const handleDownloadPdf = async () => {
-        if (!invoice) return;
-        setDownloading(true);
+    const handleDownloadPdf = async (target?: GuestInvoiceData) => {
+        const inv = target || invoice;
+        if (!inv) return;
+        setDownloading(inv.token);
         try {
             const res = await apiClient.get('/supplier/guest-invoice/pdf', {
-                params: { token: invoice.token },
+                params: { token: inv.token },
                 responseType: 'blob',
             });
             const blob = new Blob([res.data || res], { type: 'application/pdf' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${invoice.invoice_number}.pdf`;
+            a.download = `${inv.invoice_number}.pdf`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -169,6 +183,129 @@ export default function GuestInvoicePage() {
         );
     }
 
+    if (!isDetailView) {
+        return (
+            <div className="p-4 sm:p-6 max-w-7xl mx-auto font-sans antialiased space-y-4 pb-16">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                            <Receipt className="w-5 h-5 text-[#ff4a1f]" />
+                            Payment Invoices
+                        </h1>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            View and download your shipment access fee invoices.
+                        </p>
+                    </div>
+                </div>
+
+                {error && (
+                    <div className="rounded-[2px] border border-red-200 bg-red-50 dark:bg-red-950/20 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+                        {error}
+                    </div>
+                )}
+
+                <div className="bg-white dark:bg-[#1b2027] rounded-[2px] border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                    <table className="w-full text-xs text-left border-collapse">
+                        <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                            <tr>
+                                <th className="py-3 px-4">Invoice #</th>
+                                <th className="py-3 px-4">Shipment</th>
+                                <th className="py-3 px-4">Route</th>
+                                <th className="py-3 px-4">Date</th>
+                                <th className="py-3 px-4 text-right">Amount</th>
+                                <th className="py-3 px-4">Status</th>
+                                <th className="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {invoices.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7} className="py-8 text-center text-slate-500 dark:text-slate-400">
+                                        No invoices found.
+                                    </td>
+                                </tr>
+                            ) : (
+                                invoices.map((inv) => {
+                                    const enc = encryptId(inv.token);
+                                    const amt = `${inv.currency} ${Number(inv.amount || 0).toFixed(2)}`;
+                                    const dt = inv.created_at
+                                        ? new Date(inv.created_at).toLocaleDateString('en-GB', {
+                                              day: '2-digit',
+                                              month: 'short',
+                                              year: 'numeric',
+                                          })
+                                        : '—';
+                                    return (
+                                        <tr
+                                            key={inv.invoice_number}
+                                            className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
+                                        >
+                                            <td className="py-3 px-4 font-bold font-mono text-slate-900 dark:text-slate-100">
+                                                {inv.invoice_number}
+                                            </td>
+                                            <td className="py-3 px-4">
+                                                <div className="font-semibold text-slate-900 dark:text-slate-100">
+                                                    {inv.shipment?.title || `Shipment #${inv.shipment?.id}`}
+                                                </div>
+                                                <div className="text-[11px] text-slate-500">
+                                                    REQ-{String(inv.shipment?.id || '').padStart(4, '0')} • {inv.customer?.name}
+                                                </div>
+                                            </td>
+                                            <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                                                {inv.shipment?.pickup_address || 'Origin'} → {inv.shipment?.delivery_address || 'Destination'}
+                                            </td>
+                                            <td className="py-3 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">{dt}</td>
+                                            <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                                                {amt}
+                                            </td>
+                                            <td className="py-3 px-4">
+                                                <StatusBadge status={inv.is_paid ? 'Paid' : 'Pending'} label={inv.status} />
+                                            </td>
+                                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                                                <div className="inline-flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate(enc ? `/supplier/guest-invoice/${enc}` : `/supplier/guest-invoice?token=${encodeURIComponent(inv.token)}`)}
+                                                        className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] hover:bg-slate-50 text-slate-700 dark:text-slate-200 text-[11px] font-semibold cursor-pointer"
+                                                    >
+                                                        <Eye className="w-3 h-3" />
+                                                        View
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={downloading === inv.token}
+                                                        onClick={() => handleDownloadPdf(inv)}
+                                                        className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[2px] bg-[#172B3F] hover:bg-[#1e3750] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-60"
+                                                    >
+                                                        {downloading === inv.token ? (
+                                                            <Loader2 className="w-3 h-3 animate-spin" />
+                                                        ) : (
+                                                            <Download className="w-3 h-3" />
+                                                        )}
+                                                        PDF
+                                                    </button>
+                                                    {!inv.is_paid && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => navigate(enc ? `/supplier/guest-checkout/${enc}` : '/supplier/guest-checkout')}
+                                                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-[11px] font-bold cursor-pointer"
+                                                        >
+                                                            Pay
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        );
+    }
+
     if (!invoice) return null;
 
     const formattedAmount = `${invoice.currency} ${Number(invoice.amount || 0).toFixed(2)}`;
@@ -198,7 +335,15 @@ export default function GuestInvoicePage() {
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/supplier/guest-invoice')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1b2027] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                        <ArrowLeft className="w-3.5 h-3.5 text-slate-500" />
+                        All Invoices
+                    </button>
                     {invoice.is_paid && (
                         <button
                             type="button"
@@ -239,8 +384,8 @@ export default function GuestInvoicePage() {
 
                     <button
                         type="button"
-                        onClick={handleDownloadPdf}
-                        disabled={downloading}
+                        onClick={() => handleDownloadPdf(invoice)}
+                        disabled={Boolean(downloading)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#172B3F] hover:bg-[#1e3750] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-60 cursor-pointer"
                     >
                         {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
