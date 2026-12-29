@@ -9,7 +9,13 @@ import {
 
 export function usePlacesAutocomplete(
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
-    biasCoords?: { lat?: number | string | null; lng?: number | string | null }
+    options?: {
+        lat?: number | string | null;
+        lng?: number | string | null;
+        biasLat?: number | string | null;
+        biasLng?: number | string | null;
+        country?: string;
+    }
 ) {
     const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
     const [isSearching, setIsSearching] = useState(false);
@@ -21,7 +27,7 @@ export function usePlacesAutocomplete(
 
     useEffect(() => {
         getGoogleMapsApiKey();
-    }, []);
+    }, [options?.lat, options?.lng, options?.biasLat, options?.biasLng, options?.country]);
 
     const fetchSuggestions = useCallback(async (query: string) => {
         const trimmed = (query || "").trim();
@@ -32,7 +38,23 @@ export function usePlacesAutocomplete(
             return;
         }
 
-        const cacheKey = trimmed.toLowerCase();
+        const effLat = options?.biasLat ?? options?.lat;
+        const effLng = options?.biasLng ?? options?.lng;
+        const validCoords =
+            effLat !== undefined &&
+            effLat !== null &&
+            effLat !== "" &&
+            effLng !== undefined &&
+            effLng !== null &&
+            effLng !== "" &&
+            !isNaN(Number(effLat)) &&
+            !isNaN(Number(effLng))
+                ? { lat: Number(effLat), lng: Number(effLng) }
+                : null;
+
+        const countryKey = (options?.country || "").trim().toLowerCase();
+        const coordKey = validCoords ? `${validCoords.lat.toFixed(2)},${validCoords.lng.toFixed(2)}` : "";
+        const cacheKey = `${trimmed.toLowerCase()}|${countryKey}|${coordKey}`;
         if (memorySuggestionCache.has(cacheKey)) {
             const cached = memorySuggestionCache.get(cacheKey) || [];
             if (!justSelectedRef.current) {
@@ -51,18 +73,14 @@ export function usePlacesAutocomplete(
 
         const apiKey = await getGoogleMapsApiKey();
 
-        const validCoords =
-            biasCoords?.lat && biasCoords?.lng && !isNaN(Number(biasCoords.lat)) && !isNaN(Number(biasCoords.lng))
-                ? { lat: Number(biasCoords.lat), lng: Number(biasCoords.lng) }
-                : { lat: 23.8103, lng: 90.4125 };
-
         if (apiKey) {
             try {
                 const directResults = await fetchDirectGoogleSuggestions(
                     trimmed,
                     apiKey,
                     abortControllerRef.current.signal,
-                    validCoords
+                    validCoords,
+                    options?.country
                 );
                 if (directResults) {
                     memorySuggestionCache.set(cacheKey, directResults);
@@ -80,7 +98,11 @@ export function usePlacesAutocomplete(
 
         try {
             const res = await apiClient.get("/locations/autocomplete", {
-                params: { q: trimmed },
+                params: {
+                    q: trimmed,
+                    ...(options?.country ? { country: options.country } : {}),
+                    ...(validCoords ? { lat: validCoords.lat, lng: validCoords.lng } : {}),
+                },
                 silent: true,
             });
             const data = res.data?.data || res.data || [];
@@ -101,7 +123,7 @@ export function usePlacesAutocomplete(
         } finally {
             setIsSearching(false);
         }
-    }, []);
+    }, [options?.lat, options?.lng, options?.biasLat, options?.biasLng, options?.country]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         justSelectedRef.current = false;

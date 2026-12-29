@@ -15,6 +15,8 @@ interface LocationDetailFieldsProps {
   onLocationSelect: (data: any) => void;
   getFieldError: (field: string) => string | undefined;
   markTouched: (field: string) => void;
+  userCoords?: { lat: number; lng: number } | null;
+  locationBlocked?: boolean;
 }
 
 export const LocationDetailFields: React.FC<LocationDetailFieldsProps> = ({
@@ -25,6 +27,8 @@ export const LocationDetailFields: React.FC<LocationDetailFieldsProps> = ({
   onLocationSelect,
   getFieldError,
   markTouched,
+  userCoords = null,
+  locationBlocked = false,
 }) => {
   const companyKey = `${prefix}Company` as string & keyof QuoteFormData;
   const contactKey = `${prefix}ContactName` as string & keyof QuoteFormData;
@@ -35,6 +39,8 @@ export const LocationDetailFields: React.FC<LocationDetailFieldsProps> = ({
   const cityKey = `${prefix}City` as string & keyof QuoteFormData;
   const zipKey = `${prefix}Zip` as string & keyof QuoteFormData;
   const addressKey = `${prefix}Address` as string & keyof QuoteFormData;
+  const latKey = `${prefix}Lat` as string & keyof QuoteFormData;
+  const lngKey = `${prefix}Lng` as string & keyof QuoteFormData;
   const instructionsKey = `${prefix}Instructions` as string & keyof QuoteFormData;
 
   return (
@@ -143,7 +149,17 @@ export const LocationDetailFields: React.FC<LocationDetailFieldsProps> = ({
               value={(formData[addressKey] as string) || ''}
               onChange={handleChange}
               onLocationSelect={onLocationSelect}
-              placeholder={`Enter full ${prefix} address or landmark`}
+              lat={(formData[latKey] as any) ?? null}
+              lng={(formData[lngKey] as any) ?? null}
+              biasLat={userCoords?.lat ?? null}
+              biasLng={userCoords?.lng ?? null}
+              country={(formData[countryKey] as string) || ''}
+              disabled={locationBlocked}
+              placeholder={
+                locationBlocked
+                  ? 'Allow browser location access above to search addresses...'
+                  : `Enter full ${prefix} address or landmark`
+              }
               error={getFieldError(addressKey)}
             />
           </FormRow>

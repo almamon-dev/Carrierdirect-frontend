@@ -19,6 +19,9 @@ export interface GooglePlacesInputProps {
     placeholder?: string;
     lat?: number | string | null;
     lng?: number | string | null;
+    biasLat?: number | string | null;
+    biasLng?: number | string | null;
+    country?: string;
     className?: string;
     error?: string;
     disabled?: boolean;
@@ -38,4 +41,5 @@ export interface SuggestionItem {
     zip?: string;
     types?: string[];
     source?: string;
+    distanceMeters?: number | null;
 }

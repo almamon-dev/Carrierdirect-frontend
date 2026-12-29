@@ -1,5 +1,41 @@
 import apiClient from "@/lib/axios";
+import { getCountries } from "react-phone-number-input";
+import enLabels from "react-phone-number-input/locale/en.json";
 import { SuggestionItem, LocationData } from "./googlePlacesTypes";
+
+const COUNTRY_NAME_TO_ISO: Record<string, string> = (() => {
+    const map: Record<string, string> = {
+        uk: "gb",
+        "great britain": "gb",
+        england: "gb",
+        usa: "us",
+        "united states": "us",
+        "united states of america": "us",
+        uae: "ae",
+        "united arab emirates": "ae",
+    };
+    for (const code of getCountries()) {
+        const iso = code.toLowerCase();
+        map[iso] = iso;
+        const label = (enLabels as Record<string, string>)[code];
+        if (label) {
+            map[label.toLowerCase()] = iso;
+        }
+    }
+    return map;
+})();
+
+export const resolveCountryCode = (country?: string | null): string | null => {
+    const clean = (country || "").trim().toLowerCase();
+    if (!clean) return null;
+    if (COUNTRY_NAME_TO_ISO[clean]) return COUNTRY_NAME_TO_ISO[clean];
+    for (const [name, iso] of Object.entries(COUNTRY_NAME_TO_ISO)) {
+        if (name.length > 3 && (name.includes(clean) || clean.includes(name))) {
+            return iso;
+        }
+    }
+    return null;
+};
 
 let cachedGoogleMapsApiKey: string | null = null;
 let apiKeyFetchPromise: Promise<string | null> | null = null;
@@ -40,11 +76,41 @@ export const fetchDirectGoogleSuggestions = async (
     query: string,
     apiKey: string,
     signal: AbortSignal,
-    biasCoords?: { lat: number; lng: number } | null
+    biasCoords?: { lat: number; lng: number } | null,
+    country?: string | null
 ): Promise<SuggestionItem[] | null> => {
     try {
-        const centerLat = biasCoords?.lat || 23.8103;
-        const centerLng = biasCoords?.lng || 90.4125;
+        const regionCode = resolveCountryCode(country);
+        const hasBias =
+            biasCoords &&
+            !isNaN(Number(biasCoords.lat)) &&
+            !isNaN(Number(biasCoords.lng));
+
+        const body: Record<string, any> = {
+            input: query,
+            includeQueryPredictions: false,
+        };
+
+        if (regionCode) {
+            body.includedRegionCodes = [regionCode];
+        }
+
+        if (hasBias) {
+            const centerLat = Number(biasCoords!.lat);
+            const centerLng = Number(biasCoords!.lng);
+            body.origin = { latitude: centerLat, longitude: centerLng };
+            if (!regionCode) {
+                body.locationBias = {
+                    circle: {
+                        center: {
+                            latitude: centerLat,
+                            longitude: centerLng,
+                        },
+                        radius: 50000.0,
+                    },
+                };
+            }
+        }
 
         const response = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
             method: "POST",
@@ -52,19 +118,7 @@ export const fetchDirectGoogleSuggestions = async (
                 "Content-Type": "application/json",
                 "X-Goog-Api-Key": apiKey,
             },
-            body: JSON.stringify({
-                input: query,
-                includeQueryPredictions: true,
-                locationBias: {
-                    circle: {
-                        center: {
-                            latitude: centerLat,
-                            longitude: centerLng,
-                        },
-                        radius: 60000.0,
-                    },
-                },
-            }),
+            body: JSON.stringify(body),
             signal,
         });
 
@@ -85,6 +139,7 @@ export const fetchDirectGoogleSuggestions = async (
                             fullAddress: fullText,
                             types: pred?.types || [],
                             source: "google_direct",
+                            distanceMeters: typeof pred?.distanceMeters === "number" ? pred.distanceMeters : null,
                         };
                     })
                     .filter(Boolean) as SuggestionItem[];

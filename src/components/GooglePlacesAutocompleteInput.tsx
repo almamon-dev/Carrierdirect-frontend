@@ -20,6 +20,9 @@ export const GooglePlacesAutocompleteInput: React.FC<GooglePlacesInputProps> = (
     placeholder = "Enter address or search place...",
     lat,
     lng,
+    biasLat,
+    biasLng,
+    country,
     className,
     error,
     disabled = false,
@@ -36,7 +39,7 @@ export const GooglePlacesAutocompleteInput: React.FC<GooglePlacesInputProps> = (
         justSelectedRef,
         handleInputChange,
         clearSuggestions,
-    } = usePlacesAutocomplete(onChange, { lat, lng });
+    } = usePlacesAutocomplete(onChange, { lat, lng, biasLat, biasLng, country });
 
     const [computedPosition, setComputedPosition] = React.useState<"top" | "bottom">(
         dropdownPosition === "top" ? "top" : "bottom"

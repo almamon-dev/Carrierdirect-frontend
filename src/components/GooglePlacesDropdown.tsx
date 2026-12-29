@@ -103,18 +103,23 @@ export const GooglePlacesDropdown: React.FC<GooglePlacesDropdownProps> = ({
                         <div className="min-w-0 flex-1 flex items-center gap-2.5">
                             {renderPlaceIcon(item.types, item.name)}
                             <div className="min-w-0 flex-1">
-                                <div className="text-[12.5px] leading-snug truncate">
-                                    <span className="font-semibold text-slate-900 dark:text-white group-hover:text-[#ff4a1f] transition-colors">
-                                        {item.name}
-                                    </span>
-                                    {item.subtitle && (
-                                        <span className="text-slate-500 dark:text-slate-400 font-normal ml-1.5 text-xs">
-                                            {item.subtitle}
-                                        </span>
-                                    )}
+                                <div className="text-[12.5px] font-semibold text-slate-900 dark:text-white group-hover:text-[#ff4a1f] transition-colors leading-snug truncate">
+                                    {item.name}
                                 </div>
+                                {item.subtitle && (
+                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal leading-snug truncate mt-0.5">
+                                        {item.subtitle}
+                                    </div>
+                                )}
                             </div>
                         </div>
+                        {typeof item.distanceMeters === "number" && item.distanceMeters > 0 && (
+                            <span className="shrink-0 text-[10.5px] font-medium text-slate-400 dark:text-slate-500 tabular-nums">
+                                {item.distanceMeters >= 1000
+                                    ? `${(item.distanceMeters / 1000).toFixed(1)} km`
+                                    : `${Math.round(item.distanceMeters)} m`}
+                            </span>
+                        )}
                     </button>
                 ))}
             </div>
