@@ -32,6 +32,7 @@ export function usePlacesAutocomplete(
     const justSelectedRef = useRef(false);
     const sessionTokenRef = useRef<string>(createSessionToken());
     const lastQueryRef = useRef<string>("");
+    const lastCountryRef = useRef<string>("");
     const lastSuggestionsRef = useRef<SuggestionItem[]>([]);
 
     useEffect(() => {
@@ -95,6 +96,7 @@ export function usePlacesAutocomplete(
                 if (directResults) {
                     memorySuggestionCache.set(cacheKey, directResults);
                     lastQueryRef.current = trimmed.toLowerCase();
+                    lastCountryRef.current = countryKey;
                     lastSuggestionsRef.current = directResults;
                     if (directResults.length > 0) {
                         prefetchPlaceDetails(directResults[0], sessionTokenRef.current);
@@ -155,8 +157,10 @@ export function usePlacesAutocomplete(
         }
 
         const lowerQ = query.trim().toLowerCase();
+        const currentCountry = (options?.country || "").trim().toLowerCase();
         if (
             lastQueryRef.current &&
+            lastCountryRef.current === currentCountry &&
             lowerQ.startsWith(lastQueryRef.current) &&
             lastSuggestionsRef.current.length > 0
         ) {
