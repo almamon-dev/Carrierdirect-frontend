@@ -308,7 +308,7 @@ export default function ActiveJobs() {
                 <OrderStatusModal
                     isOpen={Boolean(statusTarget)}
                     orderId={String(statusTarget.id)}
-                    newStatus={String(statusTarget.status || 'confirmed')}
+                    newStatus={String(statusTarget.status_raw || statusTarget.raw?.status || statusTarget.status || 'confirmed')}
                     onStatusChange={handleUpdateOrderStatus}
                     onClose={() => setStatusTarget(null)}
                 />
