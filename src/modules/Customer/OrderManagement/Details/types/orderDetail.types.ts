@@ -233,6 +233,7 @@ export interface NormalizedCustomerOrder {
         handover_at?: string;
         accepted_at?: string;
     } | null;
+    isGuestSupplier?: boolean;
     shipmentLegs?: Array<{
         leg_number: number;
         leg_type?: string;

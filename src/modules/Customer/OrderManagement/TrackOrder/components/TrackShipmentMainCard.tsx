@@ -235,6 +235,7 @@ export const TrackShipmentMainCard: React.FC<TrackShipmentMainCardProps> = ({
                 {/* Right: Metrics (Guest Carrier shows only Total Shipment Distance; Regular Supplier shows full GPS metrics) */}
                 <div className="flex flex-wrap items-center justify-between xl:justify-end gap-4">
                     {Boolean(
+                        order.isGuestSupplier ||
                         (order as any)?.is_guest_supplier ||
                         (order as any)?.raw?.is_guest_supplier ||
                         (order as any)?.supplier?.is_guest_supplier ||

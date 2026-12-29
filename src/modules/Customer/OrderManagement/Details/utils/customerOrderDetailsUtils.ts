@@ -343,6 +343,11 @@ export const buildNormalizedCustomerOrder = (
             uploadedAt: foundOrder?.pod_uploaded_at || foundOrder?.pod?.uploaded_at || '',
         },
         isRated: Boolean(foundOrder?.is_rated || foundOrder?.customer_review || foundOrder?.rating_given),
+        isGuestSupplier: Boolean(
+            foundOrder?.is_guest_supplier ||
+            supplierObj?.is_guest_supplier ||
+            supplierObj?.supplier_access_mode === 'shipment_scoped'
+        ),
         quoteId: foundOrder?.quote_id || foundOrder?.quote_request_id || cleanNumericId,
         orderType: foundOrder?.order_type || 'Standard Freight',
         serviceType: foundOrder?.service_type || 'Direct Dispatch',
