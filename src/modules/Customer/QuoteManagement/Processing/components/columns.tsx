@@ -14,7 +14,7 @@ export const getProcessingColumns = (navigate: (path: string) => void): Column<a
         id: 'id',
         label: 'Request ID',
         sortable: true,
-        className: 'w-[115px] min-w-[110px]',
+        className: 'w-[155px] min-w-[145px]',
         render: (row) => <ProcessingRequestIdCell row={row} onNavigate={navigate} />,
         skeleton: () => (
             <div className="flex flex-col gap-1 min-h-[22px]">

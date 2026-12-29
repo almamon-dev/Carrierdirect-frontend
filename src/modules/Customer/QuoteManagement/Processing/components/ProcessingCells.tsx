@@ -13,8 +13,11 @@ export const ProcessingRequestIdCell: React.FC<{ row: any; onNavigate: (path: st
         row.is_guest_invited ||
         row.is_guest_supplier ||
         row.preferred_supplier_invitation ||
+        row.target_supplier?.is_guest_supplier ||
         row.rawData?.is_guest_invited ||
-        row.rawData?.preferred_supplier_invitation
+        row.rawData?.is_guest_supplier ||
+        row.rawData?.preferred_supplier_invitation ||
+        row.rawData?.target_supplier?.is_guest_supplier
     );
 
     return (

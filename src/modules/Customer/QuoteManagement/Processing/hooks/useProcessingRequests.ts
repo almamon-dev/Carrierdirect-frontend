@@ -132,7 +132,10 @@ export function useProcessingRequests() {
                             budget: r.budget ? (String(r.budget).includes('€') || String(r.budget).includes('$') || String(r.budget).includes('৳') ? String(r.budget) : `€ ${Number(r.budget).toLocaleString()}`) : 'Negotiable',
                             is_guest_invited: Boolean(
                                 r.is_guest_invited ||
+                                r.is_guest_supplier ||
                                 r.preferred_supplier_invitation ||
+                                r.target_supplier?.is_guest_supplier ||
+                                r.target_supplier?.supplier_access_mode === 'shipment_scoped' ||
                                 r.invitation_mode === 'preferred_supplier' ||
                                 matchingQuotes.some(q => q.is_guest_supplier || q.supplier?.is_guest_supplier || q.supplier_access_mode === 'shipment_scoped')
                             ),
