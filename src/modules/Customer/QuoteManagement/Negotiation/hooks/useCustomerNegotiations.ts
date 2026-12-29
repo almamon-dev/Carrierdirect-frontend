@@ -184,6 +184,7 @@ export const useCustomerNegotiations = () => {
                         is_guest_supplier: Boolean(
                             n.is_guest_supplier ||
                             n.supplier?.is_guest_supplier ||
+                            n.supplier?.supplier_access_mode === 'shipment_scoped' ||
                             n.supplier_access_mode === 'shipment_scoped'
                         ),
                         raw: n,
