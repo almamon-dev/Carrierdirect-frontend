@@ -163,9 +163,9 @@ export default function GuestInvoicePage() {
         : null;
 
     return (
-        <div className="p-3 md:p-6 w-full mx-auto min-h-screen bg-slate-50/60 dark:bg-[#12161c] flex flex-col items-center font-sans antialiased pb-16">
-            {/* Action Header (matches InvoiceViewHeader layout) */}
-            <div className="w-full max-w-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 print:hidden">
+        <div className="p-4 sm:p-6 max-w-7xl mx-auto font-sans antialiased pb-16">
+            {/* Simple Action Header */}
+            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 print:hidden">
                 <div>
                     <h1 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         Payment &amp; Access Invoice
@@ -227,13 +227,13 @@ export default function GuestInvoicePage() {
             </div>
 
             {error && (
-                <div className="w-full max-w-2xl mb-3 rounded-[2px] border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 px-3.5 py-2 text-xs text-red-700 dark:text-red-300">
+                <div className="w-full mb-3 rounded-md border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 px-3.5 py-2 text-xs text-red-700 dark:text-red-300">
                     {error}
                 </div>
             )}
 
-            {/* Invoice Paper Container (matches InvoiceView paper) */}
-            <div className="w-full max-w-2xl bg-white dark:bg-[#1b2027] shadow-sm rounded-[2px] border border-slate-200 dark:border-slate-800 border-t-[3px] border-t-[#FF5A1F] p-5 md:p-6 space-y-4">
+            {/* Clean Flat Invoice Sheet */}
+            <div className="w-full bg-white dark:bg-[#1b2027] rounded-md border border-slate-200 dark:border-slate-800 border-t-[3px] border-t-[#FF5A1F] p-5 sm:p-7 space-y-5">
                 {/* Paper Header (matches InvoicePaperDetails) */}
                 <div className="flex justify-between items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
                     <div>
@@ -291,37 +291,37 @@ export default function GuestInvoicePage() {
                     </div>
                 </div>
 
-                {/* Billed To & Settlement / Shipment Info Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-                    <div className="bg-slate-50/80 dark:bg-slate-800/40 p-3 rounded-[2px] border border-slate-200/80 dark:border-slate-800 space-y-0.5">
-                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 mb-1">
-                            <Building2 size={12} className="text-[#FF5A1F]" /> Billed To (Guest Carrier)
+                {/* Clean Flat Billed To & Shipment Info */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-1 text-xs border-b border-slate-100 dark:border-slate-800 pb-5">
+                    <div className="space-y-1">
+                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1.5">
+                            <Building2 size={12} className="text-[#FF5A1F]" /> Billed To
                         </span>
-                        <p className="font-bold text-slate-900 dark:text-slate-100 text-xs">
+                        <p className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                             {invoice.billed_to.company || invoice.billed_to.name}
                         </p>
                         {invoice.billed_to.company && (
                             <p className="text-slate-600 dark:text-slate-300">Attn: {invoice.billed_to.name}</p>
                         )}
-                        <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                            <Mail size={10} className="shrink-0" /> {invoice.billed_to.email}
+                        <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <Mail size={11} className="shrink-0" /> {invoice.billed_to.email}
                         </p>
                         {invoice.billed_to.phone && (
-                            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                                <Phone size={10} className="shrink-0" /> {invoice.billed_to.phone}
+                            <p className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                <Phone size={11} className="shrink-0" /> {invoice.billed_to.phone}
                             </p>
                         )}
                     </div>
 
-                    <div className="bg-slate-50/80 dark:bg-slate-800/40 p-3 rounded-[2px] border border-slate-200/80 dark:border-slate-800 space-y-0.5">
-                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 mb-1">
-                            <Truck size={12} className="text-[#FF5A1F]" /> Shipment &amp; Payment Details
+                    <div className="space-y-1">
+                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-1.5">
+                            <Truck size={12} className="text-[#FF5A1F]" /> Shipment &amp; Payment
                         </span>
-                        <p className="font-bold text-slate-900 dark:text-slate-100">
+                        <p className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                             {invoice.shipment.title || `Shipment #${invoice.shipment.id}`}
                         </p>
-                        <p className="text-slate-600 dark:text-slate-300 flex items-start gap-1 leading-snug">
-                            <MapPin size={10} className="text-[#FF5A1F] shrink-0 mt-0.5" />
+                        <p className="text-slate-600 dark:text-slate-300 flex items-start gap-1.5 leading-snug">
+                            <MapPin size={11} className="text-[#FF5A1F] shrink-0 mt-0.5" />
                             <span>
                                 {invoice.shipment.pickup_address || 'Origin'} → {invoice.shipment.delivery_address || 'Destination'}
                             </span>
@@ -334,7 +334,7 @@ export default function GuestInvoicePage() {
                             Method: <span className="font-semibold text-slate-700 dark:text-slate-200">{invoice.payment_method}</span>
                         </p>
                         {invoice.stripe_session_id && (
-                            <p className="text-[10px] text-slate-400 font-mono truncate">
+                            <p className="text-[10.5px] text-slate-400 font-mono truncate">
                                 Ref: {invoice.stripe_session_id}
                             </p>
                         )}
@@ -374,9 +374,9 @@ export default function GuestInvoicePage() {
                     </table>
                 </div>
 
-                {/* Highlighted Totals Box (matches InvoiceItemsAndTotals) */}
-                <div className="flex justify-end">
-                    <div className="w-full sm:w-64 space-y-1.5 text-[11px] bg-orange-50/40 dark:bg-slate-800/50 p-3 rounded-[2px] border border-orange-200/70 dark:border-slate-700">
+                {/* Clean Flat Totals */}
+                <div className="flex justify-end pt-2">
+                    <div className="w-full sm:w-64 space-y-1.5 text-xs">
                         <div className="flex justify-between text-slate-600 dark:text-slate-400">
                             <span>Subtotal:</span>
                             <span className="font-semibold text-slate-900 dark:text-slate-100">{formattedAmount}</span>
@@ -387,7 +387,7 @@ export default function GuestInvoicePage() {
                                 {invoice.is_paid ? formattedAmount : `${invoice.currency} 0.00`}
                             </span>
                         </div>
-                        <div className="flex justify-between items-baseline pt-1.5 border-t border-orange-200/60 dark:border-slate-700">
+                        <div className="flex justify-between items-baseline pt-2 border-t border-slate-200 dark:border-slate-700">
                             <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                                 {invoice.is_paid ? 'Total Paid:' : 'Total Amount:'}
                             </span>
