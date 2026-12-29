@@ -37,12 +37,22 @@ export const resolveCountryCode = (country?: string | null): string | null => {
     return null;
 };
 
+const GMAPS_KEY_CACHE_KEY = "cd_gmaps_key_v1";
 let cachedGoogleMapsApiKey: string | null = null;
 let apiKeyFetchPromise: Promise<string | null> | null = null;
 export const memorySuggestionCache = new Map<string, SuggestionItem[]>();
+const placeDetailsCache = new Map<string, LocationData>();
+const inflightDetailsPrefetch = new Map<string, Promise<LocationData | null>>();
 
 export const getGoogleMapsApiKey = async (): Promise<string | null> => {
     if (cachedGoogleMapsApiKey) return cachedGoogleMapsApiKey;
+    try {
+        const stored = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(GMAPS_KEY_CACHE_KEY) : null;
+        if (stored) {
+            cachedGoogleMapsApiKey = stored;
+            return stored;
+        }
+    } catch {}
     if (apiKeyFetchPromise) return apiKeyFetchPromise;
 
     apiKeyFetchPromise = (async () => {
@@ -51,6 +61,9 @@ export const getGoogleMapsApiKey = async (): Promise<string | null> => {
             const key = res?.google_maps_key || res?.data?.google_maps_key;
             if (key) {
                 cachedGoogleMapsApiKey = key;
+                try {
+                    if (typeof sessionStorage !== "undefined") sessionStorage.setItem(GMAPS_KEY_CACHE_KEY, key);
+                } catch {}
                 return key;
             }
         } catch (err) {
@@ -77,7 +90,8 @@ export const fetchDirectGoogleSuggestions = async (
     apiKey: string,
     signal: AbortSignal,
     biasCoords?: { lat: number; lng: number } | null,
-    country?: string | null
+    country?: string | null,
+    sessionToken?: string | null
 ): Promise<SuggestionItem[] | null> => {
     try {
         const regionCode = resolveCountryCode(country);
@@ -90,6 +104,10 @@ export const fetchDirectGoogleSuggestions = async (
             input: query,
             includeQueryPredictions: false,
         };
+
+        if (sessionToken) {
+            body.sessionToken = sessionToken;
+        }
 
         if (regionCode) {
             body.includedRegionCodes = [regionCode];
@@ -154,10 +172,14 @@ export const fetchDirectGoogleSuggestions = async (
 export const fetchPlaceDetailsFromGoogle = async (
     placeId: string,
     apiKey: string,
-    fallbackAddress: string
+    fallbackAddress: string,
+    sessionToken?: string | null
 ): Promise<LocationData | null> => {
     try {
-        const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
+        const url = sessionToken
+            ? `https://places.googleapis.com/v1/places/${placeId}?sessionToken=${encodeURIComponent(sessionToken)}`
+            : `https://places.googleapis.com/v1/places/${placeId}`;
+        const res = await fetch(url, {
             headers: {
                 "Content-Type": "application/json",
                 "X-Goog-Api-Key": apiKey,
@@ -216,7 +238,43 @@ export const fetchPlaceDetailsFromGoogle = async (
     return null;
 };
 
-export const resolveLocationDetails = async (item: SuggestionItem): Promise<LocationData> => {
+export const prefetchPlaceDetails = (item: SuggestionItem, sessionToken?: string | null): void => {
+    if (!item?.id || item.id.startsWith("geo-") || item.id.startsWith("pl-")) return;
+    if (placeDetailsCache.has(item.id) || inflightDetailsPrefetch.has(item.id)) return;
+
+    const promise = (async () => {
+        const apiKey = await getGoogleMapsApiKey();
+        if (!apiKey) return null;
+        const details = await fetchPlaceDetailsFromGoogle(
+            item.id,
+            apiKey,
+            item.fullAddress || item.name,
+            sessionToken
+        );
+        if (details) {
+            if (item.name && !details.address.toLowerCase().includes(item.name.toLowerCase())) {
+                details.address = `${item.name}, ${details.address}`;
+            }
+            placeDetailsCache.set(item.id, details);
+        }
+        return details;
+    })().finally(() => {
+        inflightDetailsPrefetch.delete(item.id);
+    });
+
+    inflightDetailsPrefetch.set(item.id, promise);
+};
+
+export const resolveLocationDetails = async (item: SuggestionItem, sessionToken?: string | null): Promise<LocationData> => {
+    if (item.id && placeDetailsCache.has(item.id)) {
+        return placeDetailsCache.get(item.id)!;
+    }
+
+    if (item.id && inflightDetailsPrefetch.has(item.id)) {
+        const prefetched = await inflightDetailsPrefetch.get(item.id)!;
+        if (prefetched) return prefetched;
+    }
+
     if (item.lat && item.lng && item.country) {
         return {
             address: item.fullAddress || item.name,
@@ -235,12 +293,14 @@ export const resolveLocationDetails = async (item: SuggestionItem): Promise<Loca
         const googleDetails = await fetchPlaceDetailsFromGoogle(
             item.id,
             apiKey,
-            item.fullAddress || item.name
+            item.fullAddress || item.name,
+            sessionToken
         );
         if (googleDetails) {
             if (item.name && !googleDetails.address.toLowerCase().includes(item.name.toLowerCase())) {
                 googleDetails.address = `${item.name}, ${googleDetails.address}`;
             }
+            placeDetailsCache.set(item.id, googleDetails);
             return googleDetails;
         }
     }

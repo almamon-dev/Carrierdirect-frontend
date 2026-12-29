@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { QuoteFormData } from '../types/formTypes';
 import { calculateAirDistanceKm } from '@/utils/geoDistance';
-import { fetchGoogleDrivingRoute } from '@/utils/googlePlacesGeocoding';
+import { fetchGoogleDrivingDistanceKm } from '@/utils/googlePlacesGeocoding';
 
 interface UseQuoteFormHandlersProps {
   formData: QuoteFormData;
@@ -59,9 +59,9 @@ export function useQuoteFormHandlers({
         let roadKm: number | null = null;
 
         try {
-          const googleRoute = await fetchGoogleDrivingRoute([pLat, pLng], [dLat, dLng]);
-          if (googleRoute && googleRoute.distanceKm > 0) {
-            roadKm = googleRoute.distanceKm;
+          const googleKm = await fetchGoogleDrivingDistanceKm([pLat, pLng], [dLat, dLng]);
+          if (googleKm && googleKm > 0) {
+            roadKm = googleKm;
           }
         } catch {
           // fallback below

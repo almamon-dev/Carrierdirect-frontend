@@ -241,3 +241,55 @@ export async function fetchGoogleDrivingRoute(
     }
     return null;
 }
+
+const fastDistanceCache = new Map<string, number>();
+
+/**
+ * Lightweight driving distance lookup (primary route distanceMeters only, no alternatives or polyline).
+ */
+export async function fetchGoogleDrivingDistanceKm(
+    origin: [number, number],
+    destination: [number, number]
+): Promise<number | null> {
+    const cacheKey = `${origin[0].toFixed(5)},${origin[1].toFixed(5)}->${destination[0].toFixed(5)},${destination[1].toFixed(5)}`;
+    if (fastDistanceCache.has(cacheKey)) {
+        return fastDistanceCache.get(cacheKey)!;
+    }
+    if (routesCache.has(cacheKey)) {
+        const cached = routesCache.get(cacheKey)!;
+        if (cached.length > 0 && cached[0].distanceKm > 0) {
+            return cached[0].distanceKm;
+        }
+    }
+
+    try {
+        const apiKey = await getGoogleMapsApiKey();
+        if (!apiKey) return null;
+
+        const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Goog-Api-Key': apiKey,
+                'X-Goog-FieldMask': 'routes.distanceMeters',
+            },
+            body: JSON.stringify({
+                origin: { location: { latLng: { latitude: origin[0], longitude: origin[1] } } },
+                destination: { location: { latLng: { latitude: destination[0], longitude: destination[1] } } },
+                travelMode: 'DRIVE',
+                computeAlternativeRoutes: false,
+            }),
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            const meters = Number(data?.routes?.[0]?.distanceMeters || 0);
+            if (meters > 0) {
+                const km = Number((meters / 1000).toFixed(1));
+                fastDistanceCache.set(cacheKey, km);
+                return km;
+            }
+        }
+    } catch {}
+    return null;
+}

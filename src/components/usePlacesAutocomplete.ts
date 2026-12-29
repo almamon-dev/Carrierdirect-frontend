@@ -5,7 +5,13 @@ import {
     getGoogleMapsApiKey,
     memorySuggestionCache,
     fetchDirectGoogleSuggestions,
+    prefetchPlaceDetails,
 } from "./googlePlacesService";
+
+const createSessionToken = () =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
 export function usePlacesAutocomplete(
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
@@ -24,6 +30,9 @@ export function usePlacesAutocomplete(
     const debounceTimerRef = useRef<any>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
     const justSelectedRef = useRef(false);
+    const sessionTokenRef = useRef<string>(createSessionToken());
+    const lastQueryRef = useRef<string>("");
+    const lastSuggestionsRef = useRef<SuggestionItem[]>([]);
 
     useEffect(() => {
         getGoogleMapsApiKey();
@@ -80,10 +89,16 @@ export function usePlacesAutocomplete(
                     apiKey,
                     abortControllerRef.current.signal,
                     validCoords,
-                    options?.country
+                    options?.country,
+                    sessionTokenRef.current
                 );
                 if (directResults) {
                     memorySuggestionCache.set(cacheKey, directResults);
+                    lastQueryRef.current = trimmed.toLowerCase();
+                    lastSuggestionsRef.current = directResults;
+                    if (directResults.length > 0) {
+                        prefetchPlaceDetails(directResults[0], sessionTokenRef.current);
+                    }
                     if (!justSelectedRef.current) {
                         setSuggestions(directResults);
                         setIsDropdownOpen(directResults.length > 0);
@@ -134,14 +149,33 @@ export function usePlacesAutocomplete(
         if (!query.trim()) {
             setSuggestions([]);
             setIsDropdownOpen(false);
+            lastQueryRef.current = "";
+            lastSuggestionsRef.current = [];
             return;
+        }
+
+        const lowerQ = query.trim().toLowerCase();
+        if (
+            lastQueryRef.current &&
+            lowerQ.startsWith(lastQueryRef.current) &&
+            lastSuggestionsRef.current.length > 0
+        ) {
+            const instantMatches = lastSuggestionsRef.current.filter(
+                (item) =>
+                    item.name.toLowerCase().includes(lowerQ) ||
+                    item.fullAddress.toLowerCase().includes(lowerQ)
+            );
+            if (instantMatches.length > 0) {
+                setSuggestions(instantMatches);
+                setIsDropdownOpen(true);
+            }
         }
 
         debounceTimerRef.current = setTimeout(() => {
             if (!justSelectedRef.current) {
                 fetchSuggestions(query);
             }
-        }, 120);
+        }, 90);
     };
 
     const clearSuggestions = () => {
@@ -150,6 +184,9 @@ export function usePlacesAutocomplete(
         if (abortControllerRef.current) abortControllerRef.current.abort();
         setIsDropdownOpen(false);
         setSuggestions([]);
+        sessionTokenRef.current = createSessionToken();
+        lastQueryRef.current = "";
+        lastSuggestionsRef.current = [];
     };
 
     return {
@@ -158,6 +195,7 @@ export function usePlacesAutocomplete(
         isDropdownOpen,
         setIsDropdownOpen,
         justSelectedRef,
+        sessionTokenRef,
         handleInputChange,
         clearSuggestions,
     };

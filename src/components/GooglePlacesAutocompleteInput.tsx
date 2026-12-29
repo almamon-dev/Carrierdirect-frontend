@@ -6,7 +6,7 @@ import {
     GooglePlacesInputProps,
     SuggestionItem,
 } from "./googlePlacesTypes";
-import { resolveLocationDetails } from "./googlePlacesService";
+import { resolveLocationDetails, prefetchPlaceDetails } from "./googlePlacesService";
 import { GooglePlacesDropdown } from "./GooglePlacesDropdown";
 import { usePlacesAutocomplete } from "./usePlacesAutocomplete";
 
@@ -39,6 +39,7 @@ export const GooglePlacesAutocompleteInput: React.FC<GooglePlacesInputProps> = (
         isDropdownOpen,
         setIsDropdownOpen,
         justSelectedRef,
+        sessionTokenRef,
         handleInputChange,
         clearSuggestions,
     } = usePlacesAutocomplete(onChange, { lat, lng, biasLat, biasLng, country });
@@ -113,9 +114,10 @@ export const GooglePlacesAutocompleteInput: React.FC<GooglePlacesInputProps> = (
     }, [setIsDropdownOpen]);
 
     const handleSelectSuggestion = async (item: SuggestionItem) => {
+        const token = sessionTokenRef.current;
         clearSuggestions();
         setIsDropdownOpen(false);
-        const locData = await resolveLocationDetails(item);
+        const locData = await resolveLocationDetails(item, token);
         onLocationSelect?.(locData);
     };
 
@@ -175,6 +177,7 @@ export const GooglePlacesAutocompleteInput: React.FC<GooglePlacesInputProps> = (
                     <GooglePlacesDropdown
                         suggestions={suggestions}
                         onSelect={handleSelectSuggestion}
+                        onHoverItem={(item) => prefetchPlaceDetails(item, sessionTokenRef.current)}
                         position={computedPosition}
                         dropdownPos={dropdownPos}
                     />

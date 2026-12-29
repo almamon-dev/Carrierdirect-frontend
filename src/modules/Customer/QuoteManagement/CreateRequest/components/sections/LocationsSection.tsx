@@ -6,6 +6,26 @@ import { resolveQuoteDistance } from '@/utils/geoDistance';
 import LocationDetailFields from './LocationDetailFields';
 
 type GeoPermissionStatus = 'checking' | 'granted' | 'prompt' | 'denied' | 'unsupported';
+const USER_GEO_CACHE_KEY = 'cd_user_geo_v1';
+const USER_GEO_CACHE_TTL_MS = 10 * 60 * 1000;
+
+function readCachedUserGeo(): { lat: number; lng: number } | null {
+  try {
+    const raw = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(USER_GEO_CACHE_KEY) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed.lat === 'number' &&
+      typeof parsed.lng === 'number' &&
+      typeof parsed.ts === 'number' &&
+      Date.now() - parsed.ts < USER_GEO_CACHE_TTL_MS
+    ) {
+      return { lat: parsed.lat, lng: parsed.lng };
+    }
+  } catch {}
+  return null;
+}
 
 interface SectionProps {
   formData: QuoteFormData;
@@ -28,36 +48,49 @@ export const LocationsSection: React.FC<SectionProps> = ({
   const hasDistance = distInfo.distanceStr && distInfo.distanceStr !== '—';
   const locationHandler = handleLocationSelect || onLocationSelect;
 
-  const [geoStatus, setGeoStatus] = useState<GeoPermissionStatus>('checking');
-  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const cachedGeo = readCachedUserGeo();
+  const [geoStatus, setGeoStatus] = useState<GeoPermissionStatus>(cachedGeo ? 'granted' : 'checking');
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(cachedGeo);
 
-  const requestBrowserLocation = useCallback(() => {
+  const requestBrowserLocation = useCallback((silent = false) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setGeoStatus('unsupported');
       return;
     }
-    setGeoStatus('checking');
+    if (!silent) {
+      setGeoStatus((prev) => (prev === 'granted' ? 'granted' : 'checking'));
+    }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setUserCoords({
+        const coords = {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
-        });
+        };
+        setUserCoords(coords);
         setGeoStatus('granted');
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(USER_GEO_CACHE_KEY, JSON.stringify({ ...coords, ts: Date.now() }));
+          }
+        } catch {}
       },
       (err) => {
         if (err.code === err.PERMISSION_DENIED) {
           setGeoStatus('denied');
-        } else {
+          setUserCoords(null);
+          try {
+            if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(USER_GEO_CACHE_KEY);
+          } catch {}
+        } else if (!silent) {
           setGeoStatus('prompt');
         }
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
     );
   }, []);
 
   useEffect(() => {
-    requestBrowserLocation();
+    requestBrowserLocation(Boolean(cachedGeo));
 
     let permStatusObj: PermissionStatus | null = null;
     if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
@@ -133,7 +166,7 @@ export const LocationsSection: React.FC<SectionProps> = ({
             </div>
             <button
               type="button"
-              onClick={requestBrowserLocation}
+              onClick={() => requestBrowserLocation(false)}
               className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-semibold bg-[#ff4a1f] hover:bg-[#e63e15] text-white transition-colors cursor-pointer"
             >
               <LocateFixed size={13} />

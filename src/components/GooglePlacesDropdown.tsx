@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 interface GooglePlacesDropdownProps {
     suggestions: SuggestionItem[];
     onSelect: (item: SuggestionItem) => void;
+    onHoverItem?: (item: SuggestionItem) => void;
     position?: "top" | "bottom";
     dropdownPos?: {
         top?: number;
@@ -65,6 +66,7 @@ export const renderPlaceIcon = (types: string[] = [], name: string = "") => {
 export const GooglePlacesDropdown: React.FC<GooglePlacesDropdownProps> = ({
     suggestions,
     onSelect,
+    onHoverItem,
     position = "bottom",
     dropdownPos,
 }) => {
@@ -97,6 +99,7 @@ export const GooglePlacesDropdown: React.FC<GooglePlacesDropdownProps> = ({
                         key={item.id || idx}
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
+                        onMouseEnter={() => onHoverItem?.(item)}
                         onClick={() => onSelect(item)}
                         className="w-full text-left px-3.5 py-2 hover:bg-slate-100/80 dark:hover:bg-[#ff4a1f]/10 transition-colors border-b border-slate-100 dark:border-slate-800/60 last:border-b-0 cursor-pointer flex items-center justify-between gap-3 group"
                     >
