@@ -194,7 +194,7 @@ export default function SupplierLayout() {
         return (
             <div className="min-h-screen bg-slate-50 dark:bg-[#0e1117] flex flex-col font-sans antialiased">
                 <header className="h-16 bg-white dark:bg-[#12161c] border-b border-slate-200 dark:border-slate-800">
-                    <div className="h-full max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+                    <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <img src={LogoBlack} alt="CarrierDirect" className="h-9 object-contain dark:hidden" />
                             <img src={LogoWhite} alt="CarrierDirect" className="h-9 object-contain hidden dark:block" />
@@ -213,7 +213,7 @@ export default function SupplierLayout() {
                     </div>
                 </header>
                 <main className="flex-1 flex items-start justify-center pt-6 sm:pt-10">
-                    <div className="w-full max-w-5xl">
+                    <div className="w-full max-w-7xl">
                         <Outlet />
                     </div>
                 </main>

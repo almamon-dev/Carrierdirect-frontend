@@ -276,7 +276,7 @@ export default function GuestWorkspacePage() {
         : items;
 
     return (
-        <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-5 font-sans">
+        <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-5 font-sans">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div>
