@@ -99,6 +99,7 @@ export default function ActiveJobs() {
         setIsPodSubmitting(true);
         try {
             const formData = new FormData();
+            formData.append('proof_of_delivery', file);
             formData.append('proof', file);
             const cleanId = String(orderId).replace('ORD-', '');
             await apiClient.post(`/supplier/orders/${cleanId}/pod-reupload`, formData, {
