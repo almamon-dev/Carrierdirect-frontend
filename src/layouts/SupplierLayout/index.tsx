@@ -194,22 +194,56 @@ export default function SupplierLayout() {
         return (
             <div className="min-h-screen bg-slate-50 dark:bg-[#0e1117] flex flex-col font-sans antialiased">
                 <header className="h-16 bg-white dark:bg-[#12161c] border-b border-slate-200 dark:border-slate-800">
-                    <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <img src={LogoBlack} alt="CarrierDirect" className="h-9 object-contain dark:hidden" />
-                            <img src={LogoWhite} alt="CarrierDirect" className="h-9 object-contain hidden dark:block" />
-                            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
-                                Guest Carrier
-                            </span>
+                    <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-6 h-full">
+                            <div className="flex items-center gap-3">
+                                <img src={LogoBlack} alt="CarrierDirect" className="h-9 object-contain dark:hidden" />
+                                <img src={LogoWhite} alt="CarrierDirect" className="h-9 object-contain hidden dark:block" />
+                                <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
+                                    Guest Carrier
+                                </span>
+                            </div>
+
+                            <nav className="hidden md:flex items-center gap-5 h-full">
+                                <button
+                                    type="button"
+                                    onClick={() => navigate('/supplier/guest-workspace')}
+                                    className={`h-full inline-flex items-center px-1 border-b-2 text-xs font-semibold transition-colors cursor-pointer ${
+                                        location.pathname.startsWith('/supplier/guest-workspace')
+                                            ? 'border-[#ff4a1f] text-[#ff4a1f]'
+                                            : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                                    }`}
+                                >
+                                    Shipments
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => navigate('/supplier/guest-invoice')}
+                                    className={`h-full inline-flex items-center px-1 border-b-2 text-xs font-semibold transition-colors cursor-pointer ${
+                                        location.pathname.startsWith('/supplier/guest-invoice')
+                                            ? 'border-[#ff4a1f] text-[#ff4a1f]'
+                                            : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                                    }`}
+                                >
+                                    Payment Invoice
+                                </button>
+                            </nav>
                         </div>
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                        >
-                            <LogOut className="w-3.5 h-3.5" />
-                            Log Out
-                        </button>
+
+                        <div className="flex items-center gap-3">
+                            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                Guest Session
+                            </span>
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                            >
+                                <LogOut className="w-3.5 h-3.5" />
+                                Log Out
+                            </button>
+                        </div>
                     </div>
                 </header>
                 <main className="flex-1 flex items-start justify-center pt-6 sm:pt-10">
