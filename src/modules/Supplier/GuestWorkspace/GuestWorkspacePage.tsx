@@ -11,6 +11,7 @@ import {
     Clock,
     FileText,
     Loader2,
+    Lock,
     MapPin,
     MessageSquare,
     Package,
@@ -39,17 +40,23 @@ interface GuestShipmentCard {
     podStatus?: string;
     hasPod?: boolean;
     currency: string;
+    accessFeeRequired?: boolean;
+    accessFeeAmount?: number;
+    inviteToken?: string;
 }
 
 const STEP_LABELS = [
-    'Access Paid',
-    'Submit Quote',
-    'Customer Payment',
+    'Invited',
+    'Unlock Access',
+    'Chat & Quote',
     'Transit & POD',
     'Completed',
 ];
 
 function resolveStepIndex(item: GuestShipmentCard): number {
+    if (item.accessFeeRequired) {
+        return 1;
+    }
     const orderRaw = String(item.orderStatusRaw || item.orderStatus || '').toLowerCase().trim();
     const podRaw = String(item.podStatus || '').toLowerCase().trim();
     const isPodApproved = podRaw === 'approved' || podRaw === 'accepted' || podRaw === 'confirmed';
@@ -63,7 +70,7 @@ function resolveStepIndex(item: GuestShipmentCard): number {
     if (item.quoteId) {
         return 2;
     }
-    return 1;
+    return 2;
 }
 
 export default function GuestWorkspacePage() {
@@ -80,10 +87,11 @@ export default function GuestWorkspacePage() {
         else setLoading(true);
 
         try {
-            const [reqRes, quoteRes, orderRes] = await Promise.allSettled([
+            const [reqRes, quoteRes, orderRes, invRes] = await Promise.allSettled([
                 apiClient.get('/supplier/available-requests'),
                 apiClient.get('/supplier/quotes'),
                 apiClient.get('/supplier/orders', { params: { tab: 'all' } }),
+                apiClient.get('/supplier/guest-invoice'),
             ]);
 
             const extractList = (res: PromiseSettledResult<any>, keys: string[]): any[] => {
@@ -162,6 +170,25 @@ export default function GuestWorkspacePage() {
                     hasPod: Boolean(o.proof_of_delivery || o.pod_url),
                 });
             });
+
+            if (map.size === 0 && invRes.status === 'fulfilled') {
+                const inv = invRes.value?.data?.data || invRes.value?.data || invRes.value;
+                if (inv && inv.shipment?.id) {
+                    map.set(Number(inv.shipment.id), {
+                        quoteRequestId: Number(inv.shipment.id),
+                        title: inv.shipment.title || `Shipment #${inv.shipment.id}`,
+                        pickup: inv.shipment.pickup_address || 'Origin',
+                        delivery: inv.shipment.delivery_address || 'Destination',
+                        pickupDate: inv.shipment.pickup_date,
+                        vehicleType: inv.shipment.vehicle_type,
+                        customerName: inv.customer?.name || 'Customer',
+                        currency: inv.currency || 'EUR',
+                        accessFeeRequired: !inv.is_paid,
+                        accessFeeAmount: Number(inv.amount ?? 0),
+                        inviteToken: inv.token,
+                    });
+                }
+            }
 
             setItems(Array.from(map.values()));
         } catch {
@@ -354,13 +381,25 @@ export default function GuestWorkspacePage() {
                                 {/* Guided Next Action Bar */}
                                 <div className="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
                                     <div className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
-                                        {activeStep === 1 && (
+                                        {item.accessFeeRequired && (
+                                            <>
+                                                <Lock className="w-4 h-4 text-[#ff4a1f] shrink-0" />
+                                                <span>
+                                                    Pay the one-off{' '}
+                                                    <strong>
+                                                        {item.currency} {Number(item.accessFeeAmount || 0).toFixed(2)}
+                                                    </strong>{' '}
+                                                    access fee to unlock chat &amp; submit your quote.
+                                                </span>
+                                            </>
+                                        )}
+                                        {!item.accessFeeRequired && activeStep === 2 && !item.quoteId && (
                                             <>
                                                 <Clock className="w-4 h-4 text-[#ff4a1f]" />
                                                 <span>Next step: Review shipment details and submit your quotation.</span>
                                             </>
                                         )}
-                                        {activeStep === 2 && (
+                                        {!item.accessFeeRequired && activeStep === 2 && Boolean(item.quoteId) && (
                                             <>
                                                 <Clock className="w-4 h-4 text-amber-500" />
                                                 <span>Quote submitted. Waiting for customer to accept and pay into escrow.</span>
@@ -395,28 +434,63 @@ export default function GuestWorkspacePage() {
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => navigate('/supplier/messages')}
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                                        >
-                                            <MessageSquare className="w-3.5 h-3.5 text-[#ff4a1f]" />
-                                            Chat Customer
-                                        </button>
+                                        {item.accessFeeRequired ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    title="Pay access fee to unlock chat"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold text-slate-400 cursor-not-allowed"
+                                                >
+                                                    <Lock className="w-3.5 h-3.5" />
+                                                    Chat Customer
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled
+                                                    title="Pay access fee to unlock quoting"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold text-slate-400 cursor-not-allowed"
+                                                >
+                                                    <Lock className="w-3.5 h-3.5" />
+                                                    Submit Quote
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const enc = encryptId(item.inviteToken || item.quoteRequestId);
+                                                        navigate(enc ? `/supplier/guest-invoice/${enc}` : '/supplier/guest-invoice');
+                                                    }}
+                                                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold shadow-2xs cursor-pointer"
+                                                >
+                                                    <Receipt className="w-3.5 h-3.5" />
+                                                    Pay {item.currency} {Number(item.accessFeeAmount || 0).toFixed(2)} Access Fee to Unlock
+                                                    <ArrowRight className="w-3.5 h-3.5" />
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate('/supplier/messages')}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                                                >
+                                                    <MessageSquare className="w-3.5 h-3.5 text-[#ff4a1f]" />
+                                                    Chat Customer
+                                                </button>
 
-                                        {activeStep === 1 && (
-                                            <button
-                                                type="button"
-                                                onClick={() => navigate(`/supplier/quotes/requests/${encryptId(item.quoteRequestId)}`)}
-                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-semibold cursor-pointer"
-                                            >
-                                                <FileText className="w-3.5 h-3.5" />
-                                                Submit Quote
-                                                <ArrowRight className="w-3.5 h-3.5" />
-                                            </button>
-                                        )}
+                                                {activeStep === 2 && !item.quoteId && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate(`/supplier/quotes/requests/${encryptId(item.quoteRequestId)}`)}
+                                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-semibold cursor-pointer"
+                                                    >
+                                                        <FileText className="w-3.5 h-3.5" />
+                                                        Submit Quote
+                                                        <ArrowRight className="w-3.5 h-3.5" />
+                                                    </button>
+                                                )}
 
-                                        {activeStep === 2 && (
+                                                {activeStep === 2 && Boolean(item.quoteId) && (
                                             <button
                                                 type="button"
                                                 onClick={() => navigate('/supplier/quotes/my-quotes')}
@@ -469,6 +543,8 @@ export default function GuestWorkspacePage() {
                                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                                 View Completed Order
                                             </button>
+                                        )}
+                                            </>
                                         )}
                                     </div>
                                 </div>

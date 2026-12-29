@@ -51,7 +51,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         if (currentUser.user_type === 'supplier' && currentUser.supplier_access_mode === 'shipment_scoped') {
             if (currentUser.guest_access_fee_required) {
-                return rawNavItems.filter((item: any) => item.path === '/supplier/guest-invoice');
+                return rawNavItems.filter(
+                    (item: any) => item.path === '/supplier/guest-workspace' || item.path === '/supplier/guest-invoice'
+                );
             }
 
             const perms = currentUser.guest_supplier_permissions || {

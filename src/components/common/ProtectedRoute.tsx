@@ -66,8 +66,12 @@ export default function ProtectedRoute({ allowedRole, children }: ProtectedRoute
                     const encToken = encryptId(user.guest_invite_token || user.id);
                     const guestInvoicePath = encToken ? `/supplier/guest-invoice/${encToken}` : '/supplier/guest-invoice';
 
-                    if (user.guest_access_fee_required && !location.pathname.startsWith('/supplier/guest-invoice')) {
-                        return <Navigate to={guestInvoicePath} replace />;
+                    if (
+                        user.guest_access_fee_required &&
+                        !location.pathname.startsWith('/supplier/guest-invoice') &&
+                        !location.pathname.startsWith('/supplier/guest-workspace')
+                    ) {
+                        return <Navigate to="/supplier/guest-workspace" replace />;
                     }
 
                     if (location.pathname === '/supplier/guest-invoice' && encToken) {

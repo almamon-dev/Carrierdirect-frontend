@@ -197,6 +197,9 @@ export default function SupplierLayout() {
                     <div className="flex items-center gap-3">
                         <img src={LogoBlack} alt="CarrierDirect" className="h-9 object-contain dark:hidden" />
                         <img src={LogoWhite} alt="CarrierDirect" className="h-9 object-contain hidden dark:block" />
+                        <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
+                            Guest Carrier
+                        </span>
                     </div>
                     <button
                         type="button"
@@ -208,8 +211,8 @@ export default function SupplierLayout() {
                     </button>
                 </header>
                 <main className="flex-1 flex items-start justify-center pt-6 sm:pt-10 px-4">
-                    <div className="w-full max-w-4xl">
-                        <GuestInvoicePage />
+                    <div className="w-full max-w-5xl">
+                        <Outlet />
                     </div>
                 </main>
             </div>
