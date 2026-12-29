@@ -198,6 +198,16 @@ export default function GuestWorkspacePage() {
             const requests = extractList(reqRes, ['requests', 'quote_requests']);
             const quotes = extractList(quoteRes, ['quotes']);
             const orders = extractList(orderRes, ['orders']);
+            const payoutPayload = payoutRes.status === 'fulfilled'
+                ? (payoutRes.value?.data?.data || payoutRes.value?.data || payoutRes.value)
+                : null;
+            const payoutOrders: any[] = Array.isArray(payoutPayload?.orders) ? payoutPayload.orders : [];
+            const orderIdToQrId = new Map<number, number>();
+            payoutOrders.forEach((po: any) => {
+                if (po.order_id && po.quote_request_id) {
+                    orderIdToQrId.set(Number(po.order_id), Number(po.quote_request_id));
+                }
+            });
 
             const map = new Map<number, GuestShipmentCard>();
 
@@ -238,10 +248,11 @@ export default function GuestWorkspacePage() {
 
             orders.forEach((o: any) => {
                 const explicitQrId = Number(o.quote?.quote_request_id || o.quote_request_id || o.quoteRequestId || 0);
-                const matchedByQuote = !explicitQrId && o.quote_id
+                const matchedByPayout = orderIdToQrId.get(Number(o.id));
+                const matchedByQuote = !explicitQrId && !matchedByPayout && o.quote_id
                     ? Array.from(map.values()).find((c) => c.quoteId && Number(c.quoteId) === Number(o.quote_id))?.quoteRequestId
                     : undefined;
-                const key = explicitQrId || matchedByQuote || Number(o.id);
+                const key = explicitQrId || matchedByPayout || matchedByQuote || Number(o.id);
                 const existing = map.get(key);
                 map.set(key, {
                     quoteRequestId: key,
@@ -300,9 +311,7 @@ export default function GuestWorkspacePage() {
                 });
             }
 
-            if (payoutRes.status === 'fulfilled') {
-                const payoutPayload = payoutRes.value?.data?.data || payoutRes.value?.data || payoutRes.value;
-                const payoutOrders: any[] = Array.isArray(payoutPayload?.orders) ? payoutPayload.orders : [];
+            if (payoutOrders.length > 0) {
                 payoutOrders.forEach((po: any) => {
                     const key = Number(po.quote_request_id || po.order_id);
                     const existing = map.get(key);
