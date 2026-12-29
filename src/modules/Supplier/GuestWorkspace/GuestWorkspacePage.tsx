@@ -22,6 +22,7 @@ import {
     ArrowRight,
     Calendar,
     User,
+    ShieldAlert,
 } from 'lucide-react';
 
 interface GuestShipmentCard {
@@ -363,263 +364,290 @@ export default function GuestWorkspacePage() {
                         return (
                             <div
                                 key={`${item.quoteRequestId}-${item.orderId || 'req'}`}
-                                className="bg-white dark:bg-[#181c24] rounded-md border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden"
+                                className="space-y-4"
                             >
-                                {/* ERP Card Header */}
-                                <div className="px-4 py-3 bg-slate-50/80 dark:bg-[#141820] border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2.5 flex-wrap">
-                                        <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded-[3px] bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
-                                            {refCode}
-                                        </span>
-                                        <h2 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h2>
-                                    </div>
-                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-sm border text-[11px] font-semibold capitalize ${badgeClass}`}>
-                                        {badgeLabel}
-                                    </span>
-                                </div>
-
-                                {/* ERP Metadata Grid */}
-                                <div className="px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                    <div className="min-w-0">
-                                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Route</p>
-                                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
-                                            <MapPin className="w-3.5 h-3.5 text-[#ff4a1f] shrink-0" />
-                                            <span className="truncate">{item.pickup} → {item.delivery}</span>
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Customer</p>
-                                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
-                                            <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                            <span>{item.customerName}</span>
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Pickup &amp; Vehicle</p>
-                                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
-                                            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                            <span>
-                                                {item.pickupDate || 'Flexible'}
-                                                {item.vehicleType ? ` • ${item.vehicleType}` : ''}
-                                            </span>
-                                        </p>
-                                    </div>
-                                    <div className="lg:text-right">
-                                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
-                                            {item.quoteAmount !== undefined ? 'Quoted Amount' : 'One-Off Access Fee'}
-                                        </p>
-                                        <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                                            {item.quoteAmount !== undefined
-                                                ? `${item.currency} ${item.quoteAmount.toFixed(2)}`
-                                                : item.accessFeeRequired
-                                                ? `${item.currency} ${Number(item.accessFeeAmount || 0).toFixed(2)}`
-                                                : 'Paid / Unlocked'}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* 5-Step Progress Stepper */}
-                                <div className="px-4 sm:px-5 py-4 bg-slate-50/70 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
-                                    <div className="grid grid-cols-5 gap-2">
+                                {/* Card 1: Separate 5-Step Progress Stepper Card */}
+                                <div className="bg-white dark:bg-[#181c24] rounded-xl border border-slate-200 dark:border-slate-800 px-6 py-5 shadow-2xs">
+                                    <div className="grid grid-cols-5 gap-2 relative">
+                                        <div className="hidden sm:block absolute top-4 left-[10%] right-[10%] h-[2px] bg-slate-200 dark:bg-slate-700" />
                                         {STEP_LABELS.map((label, idx) => {
                                             const done = idx < activeStep || (idx === 4 && isCompleted);
                                             const current = idx === activeStep && !isCompleted;
                                             return (
-                                                <div key={label} className="flex flex-col items-center text-center gap-1.5">
+                                                <div key={label} className="relative z-10 flex flex-col items-center text-center gap-1.5">
                                                     <div
-                                                        className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border ${
+                                                        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${
                                                             done
                                                                 ? 'bg-emerald-500 border-emerald-500 text-white'
                                                                 : current
-                                                                ? 'bg-[#ff4a1f] border-[#ff4a1f] text-white'
-                                                                : 'bg-white dark:bg-[#181c24] border-slate-300 dark:border-slate-700 text-slate-400'
+                                                                ? 'bg-[#ff4a1f] border-[#ff4a1f] text-white ring-4 ring-orange-100 dark:ring-orange-950/50'
+                                                                : 'bg-white dark:bg-[#181c24] border-slate-200 dark:border-slate-700 text-slate-400'
                                                         }`}
                                                     >
-                                                        {done ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
+                                                        {done ? (
+                                                            <CheckCircle2 className="w-4 h-4" />
+                                                        ) : current ? (
+                                                            <span className="w-2.5 h-2.5 rounded-full bg-white" />
+                                                        ) : (
+                                                            <Lock className="w-3.5 h-3.5" />
+                                                        )}
                                                     </div>
-                                                    <span
-                                                        className={`text-[10.5px] leading-tight font-medium ${
-                                                            done
-                                                                ? 'text-emerald-700 dark:text-emerald-400'
+                                                    <div>
+                                                        <span
+                                                            className={`block text-xs leading-tight font-semibold ${
+                                                                done
+                                                                    ? 'text-slate-900 dark:text-white'
+                                                                    : current
+                                                                    ? 'text-[#ff4a1f] font-bold'
+                                                                    : 'text-slate-500 dark:text-slate-400'
+                                                            }`}
+                                                        >
+                                                            {label}
+                                                        </span>
+                                                        <span className="block text-[10.5px] text-slate-400 mt-0.5">
+                                                            {done
+                                                                ? `Step ${idx + 1}`
                                                                 : current
-                                                                ? 'text-[#ff4a1f] font-bold'
-                                                                : 'text-slate-400'
-                                                        }`}
-                                                    >
-                                                        {label}
-                                                    </span>
+                                                                ? `Active Step ${idx + 1}`
+                                                                : `Locked • Step ${idx + 1}`}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             );
                                         })}
                                     </div>
                                 </div>
 
-                                {/* Guided Next Action Bar */}
-                                <div className="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-                                    <div className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
-                                        {item.accessFeeRequired && (
-                                            <>
-                                                <Lock className="w-4 h-4 text-[#ff4a1f] shrink-0" />
-                                                <span>
-                                                    Pay the one-off{' '}
-                                                    <strong>
-                                                        {item.currency} {Number(item.accessFeeAmount || 0).toFixed(2)}
-                                                    </strong>{' '}
-                                                    access fee to unlock chat &amp; submit your quote.
+                                {/* Card 2: 2-Column Shipment Details & Right Action Box */}
+                                <div className="bg-white dark:bg-[#181c24] rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs flex flex-col lg:flex-row gap-6 justify-between">
+                                    {/* Left Column: Shipment Info */}
+                                    <div className="flex-1 space-y-4">
+                                        <div className="space-y-2">
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <span className="text-[11px] font-bold font-mono px-2.5 py-0.5 rounded-md bg-orange-50 text-[#ff4a1f] border border-orange-200 dark:bg-orange-950/40 dark:border-orange-800">
+                                                    {refCode}
                                                 </span>
-                                            </>
-                                        )}
-                                        {!item.accessFeeRequired && activeStep === 2 && !item.quoteId && (
-                                            <>
-                                                <Clock className="w-4 h-4 text-[#ff4a1f]" />
-                                                <span>Next step: Review shipment details and submit your quotation.</span>
-                                            </>
-                                        )}
-                                        {!item.accessFeeRequired && activeStep === 2 && Boolean(item.quoteId) && (
-                                            <>
-                                                <Clock className="w-4 h-4 text-amber-500" />
-                                                <span>Quote submitted. Waiting for customer to accept and pay into escrow.</span>
-                                            </>
-                                        )}
-                                        {activeStep === 3 && !isDelivered && (
-                                            <>
-                                                <Truck className="w-4 h-4 text-blue-500" />
-                                                <span>
-                                                    Current status: <strong className="capitalize">{String(item.orderStatus || 'Confirmed').replace(/_/g, ' ')}</strong>. Update milestones as you deliver.
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-semibold capitalize ${badgeClass}`}>
+                                                    {badgeLabel}
                                                 </span>
-                                            </>
-                                        )}
-                                        {activeStep === 3 && isDelivered && (
-                                            <>
-                                                <Upload className="w-4 h-4 text-emerald-600" />
-                                                <span>
-                                                    {item.hasPod
-                                                        ? 'POD uploaded — waiting for customer approval to complete.'
-                                                        : 'Marked as Delivered! Upload your signed POD document now.'}
-                                                </span>
-                                            </>
-                                        )}
-                                        {isCompleted && (
-                                            <>
-                                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                                                    Shipment completed. Read-only record &amp; invoice remain available.
-                                                </span>
-                                            </>
-                                        )}
+                                            </div>
+                                            <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                                                {item.title}
+                                            </h2>
+                                            <p className="text-sm text-slate-700 dark:text-slate-200 font-medium flex items-center gap-2 pt-0.5">
+                                                <MapPin className="w-4 h-4 text-[#ff4a1f] shrink-0" />
+                                                <span>{item.pickup}</span>
+                                                <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                <span>{item.delivery}</span>
+                                            </p>
+                                        </div>
+
+                                        <div className="border-t border-slate-100 dark:border-slate-800 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                                <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
+                                                <span>Pickup Date:</span>
+                                                <strong className="text-slate-900 dark:text-white">{item.pickupDate || 'Flexible'}</strong>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                                <User className="w-4 h-4 text-slate-400 shrink-0" />
+                                                <span>Customer:</span>
+                                                <strong className="text-slate-900 dark:text-white">{item.customerName}</strong>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                                <Truck className="w-4 h-4 text-slate-400 shrink-0" />
+                                                <span>Required Vehicle:</span>
+                                                <strong className="text-slate-900 dark:text-white">{item.vehicleType || 'Standard'}</strong>
+                                            </div>
+                                            {item.quoteAmount !== undefined && (
+                                                <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                                                    <FileText className="w-4 h-4 text-slate-400 shrink-0" />
+                                                    <span>Quoted Amount:</span>
+                                                    <strong className="text-slate-900 dark:text-white">
+                                                        {item.currency} {item.quoteAmount.toFixed(2)}
+                                                    </strong>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
 
-                                    <div className="flex flex-wrap items-center gap-2">
+                                    {/* Right Column: Action Box */}
+                                    <div
+                                        className={`w-full lg:w-[340px] shrink-0 rounded-xl border p-4 sm:p-5 flex flex-col justify-between gap-3 ${
+                                            item.accessFeeRequired
+                                                ? 'bg-orange-50/60 dark:bg-orange-950/20 border-orange-200/80 dark:border-orange-900/50'
+                                                : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'
+                                        }`}
+                                    >
                                         {item.accessFeeRequired ? (
                                             <>
-                                                <button
-                                                    type="button"
-                                                    disabled
-                                                    title="Pay access fee to unlock chat"
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold text-slate-400 cursor-not-allowed"
-                                                >
-                                                    <Lock className="w-3.5 h-3.5" />
-                                                    Chat Customer
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    disabled
-                                                    title="Pay access fee to unlock quoting"
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-xs font-semibold text-slate-400 cursor-not-allowed"
-                                                >
-                                                    <Lock className="w-3.5 h-3.5" />
-                                                    Submit Quote
-                                                </button>
+                                                <div className="flex items-start gap-2.5">
+                                                    <div className="w-8 h-8 rounded-lg bg-amber-100/80 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                                        <ShieldAlert className="w-4 h-4" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs font-bold text-slate-900 dark:text-white">
+                                                            Action Required to Proceed
+                                                        </p>
+                                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                                            This shipment is currently locked to guest carriers.
+                                                        </p>
+                                                    </div>
+                                                </div>
+
                                                 <button
                                                     type="button"
                                                     onClick={() => {
                                                         const enc = encryptId(item.inviteToken || item.quoteRequestId);
                                                         navigate(enc ? `/supplier/guest-invoice/${enc}` : '/supplier/guest-invoice');
                                                     }}
-                                                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold shadow-2xs cursor-pointer"
+                                                    className="w-full h-10 px-4 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
                                                 >
-                                                    <Receipt className="w-3.5 h-3.5" />
                                                     Pay {item.currency} {Number(item.accessFeeAmount || 0).toFixed(2)} Access Fee to Unlock
-                                                    <ArrowRight className="w-3.5 h-3.5" />
                                                 </button>
+
+                                                <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
+                                                    Once unlocked, you can access communication and bidding
+                                                </p>
+
+                                                <div className="space-y-2">
+                                                    <button
+                                                        type="button"
+                                                        disabled
+                                                        className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
+                                                    >
+                                                        <Lock className="w-3.5 h-3.5" />
+                                                        Chat with Customer
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled
+                                                        className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-400 flex items-center justify-center gap-1.5 cursor-not-allowed"
+                                                    >
+                                                        <Lock className="w-3.5 h-3.5" />
+                                                        Submit Quote
+                                                    </button>
+                                                </div>
                                             </>
                                         ) : (
                                             <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => navigate('/supplier/messages')}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                                                >
-                                                    <MessageSquare className="w-3.5 h-3.5 text-[#ff4a1f]" />
-                                                    Chat Customer
-                                                </button>
+                                                <div className="text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2">
+                                                    {activeStep === 2 && !item.quoteId && (
+                                                        <>
+                                                            <Clock className="w-4 h-4 text-[#ff4a1f] shrink-0 mt-0.5" />
+                                                            <span>Access unlocked. Review shipment details and submit your quotation.</span>
+                                                        </>
+                                                    )}
+                                                    {activeStep === 2 && Boolean(item.quoteId) && (
+                                                        <>
+                                                            <Clock className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                                                            <span>Quote submitted. Waiting for customer to accept and pay into escrow.</span>
+                                                        </>
+                                                    )}
+                                                    {activeStep === 3 && !isDelivered && (
+                                                        <>
+                                                            <Truck className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                                                            <span>
+                                                                Status: <strong className="capitalize">{String(item.orderStatus || 'Confirmed').replace(/_/g, ' ')}</strong>. Update milestones as you deliver.
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                    {activeStep === 3 && isDelivered && (
+                                                        <>
+                                                            <Upload className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                                            <span>
+                                                                {item.hasPod
+                                                                    ? 'POD uploaded — waiting for customer approval.'
+                                                                    : 'Marked Delivered! Upload your signed POD now.'}
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                    {isCompleted && (
+                                                        <>
+                                                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                                                                Shipment completed. Read-only record &amp; invoice remain available.
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </div>
 
-                                                {activeStep === 2 && !item.quoteId && (
+                                                <div className="space-y-2">
+                                                    {activeStep === 2 && !item.quoteId && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => navigate(`/supplier/quotes/requests/${encryptId(item.quoteRequestId)}`)}
+                                                            className="w-full h-9 px-3.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                        >
+                                                            <FileText className="w-3.5 h-3.5" />
+                                                            Submit Quote
+                                                            <ArrowRight className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    )}
+
+                                                    {activeStep === 2 && Boolean(item.quoteId) && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => navigate('/supplier/quotes/my-quotes')}
+                                                            className="w-full h-9 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                        >
+                                                            <FileText className="w-3.5 h-3.5" />
+                                                            View My Quote
+                                                        </button>
+                                                    )}
+
+                                                    {activeStep === 3 && item.orderId && (
+                                                        <>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setStatusTarget(item)}
+                                                                className="w-full h-9 px-3 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                            >
+                                                                <RefreshCw className="w-3.5 h-3.5" />
+                                                                Update Status
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setPodTarget({
+                                                                        id: item.orderId!,
+                                                                        slug: String(item.orderId!),
+                                                                        order_id: item.orderNumber || `ORD-${item.orderId}`,
+                                                                        order_no: item.orderNumber || `ORD-${item.orderId}`,
+                                                                        customer_name: item.customerName,
+                                                                        route: `${item.pickup} → ${item.delivery}`,
+                                                                        status: item.orderStatus || 'Delivered',
+                                                                        status_raw: item.orderStatusRaw || 'delivered',
+                                                                        pod_status: item.podStatus || 'not_uploaded',
+                                                                    } as PODOrderItem)
+                                                                }
+                                                                className="w-full h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                            >
+                                                                <Upload className="w-3.5 h-3.5" />
+                                                                {item.hasPod ? 'Replace POD' : 'Upload POD'}
+                                                            </button>
+                                                        </>
+                                                    )}
+
+                                                    {isCompleted && item.orderId && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => navigate(`/supplier/orders/details/${encryptId(item.orderId!)}`)}
+                                                            className="w-full h-9 px-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                                                        >
+                                                            <CheckCircle2 className="w-3.5 h-3.5" />
+                                                            View Completed Order
+                                                        </button>
+                                                    )}
+
                                                     <button
                                                         type="button"
-                                                        onClick={() => navigate(`/supplier/quotes/requests/${encryptId(item.quoteRequestId)}`)}
-                                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-semibold cursor-pointer"
+                                                        onClick={() => navigate('/supplier/messages')}
+                                                        className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 cursor-pointer"
                                                     >
-                                                        <FileText className="w-3.5 h-3.5" />
-                                                        Submit Quote
-                                                        <ArrowRight className="w-3.5 h-3.5" />
+                                                        <MessageSquare className="w-3.5 h-3.5 text-[#ff4a1f]" />
+                                                        Chat with Customer
                                                     </button>
-                                                )}
-
-                                                {activeStep === 2 && Boolean(item.quoteId) && (
-                                            <button
-                                                type="button"
-                                                onClick={() => navigate('/supplier/quotes/my-quotes')}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 text-white text-xs font-semibold cursor-pointer"
-                                            >
-                                                <FileText className="w-3.5 h-3.5" />
-                                                View My Quote
-                                            </button>
-                                        )}
-
-                                        {activeStep === 3 && item.orderId && (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setStatusTarget(item)}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff4a1f] hover:bg-[#e03e15] text-white text-xs font-semibold cursor-pointer"
-                                                >
-                                                    <RefreshCw className="w-3.5 h-3.5" />
-                                                    Update Status
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setPodTarget({
-                                                            id: item.orderId!,
-                                                            slug: String(item.orderId!),
-                                                            order_id: item.orderNumber || `ORD-${item.orderId}`,
-                                                            order_no: item.orderNumber || `ORD-${item.orderId}`,
-                                                            customer_name: item.customerName,
-                                                            route: `${item.pickup} → ${item.delivery}`,
-                                                            status: item.orderStatus || 'Delivered',
-                                                            status_raw: item.orderStatusRaw || 'delivered',
-                                                            pod_status: item.podStatus || 'not_uploaded',
-                                                        } as PODOrderItem)
-                                                    }
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
-                                                >
-                                                    <Upload className="w-3.5 h-3.5" />
-                                                    {item.hasPod ? 'Replace POD' : 'Upload POD'}
-                                                </button>
-                                            </>
-                                        )}
-
-                                        {isCompleted && item.orderId && (
-                                            <button
-                                                type="button"
-                                                onClick={() => navigate(`/supplier/orders/details/${encryptId(item.orderId!)}`)}
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold cursor-pointer"
-                                            >
-                                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                                View Completed Order
-                                            </button>
-                                        )}
+                                                </div>
                                             </>
                                         )}
                                     </div>
