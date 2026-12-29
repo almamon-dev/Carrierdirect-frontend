@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { QuoteFormData } from '../types/formTypes';
 import { calculateAirDistanceKm } from '@/utils/geoDistance';
+import { fetchGoogleDrivingRoute } from '@/utils/googlePlacesGeocoding';
 
 interface UseQuoteFormHandlersProps {
   formData: QuoteFormData;
@@ -15,6 +16,8 @@ export function useQuoteFormHandlers({
   markTouched,
   showToast,
 }: UseQuoteFormHandlersProps) {
+  const routeLookupSeqRef = useRef(0);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -31,32 +34,65 @@ export function useQuoteFormHandlers({
   };
 
   const handleLocationSelect = (prefix: 'pickup' | 'delivery', locData: any) => {
-    setFormData((prev) => {
-      const next: QuoteFormData = {
-        ...prev,
-        [`${prefix}Address`]: locData.address || (prev as any)[`${prefix}Address`],
-        [`${prefix}Lat`]: locData.lat !== undefined ? locData.lat : (prev as any)[`${prefix}Lat`],
-        [`${prefix}Lng`]: locData.lng !== undefined ? locData.lng : (prev as any)[`${prefix}Lng`],
-        [`${prefix}City`]: locData.city || (prev as any)[`${prefix}City`],
-        [`${prefix}State`]: locData.state || (prev as any)[`${prefix}State`],
-        [`${prefix}Country`]: locData.country || (prev as any)[`${prefix}Country`],
-        [`${prefix}Zip`]: locData.zip || (prev as any)[`${prefix}Zip`],
-      };
+    const reqSeq = ++routeLookupSeqRef.current;
 
-      const pLat = prefix === 'pickup' ? locData.lat : prev.pickupLat;
-      const pLng = prefix === 'pickup' ? locData.lng : prev.pickupLng;
-      const dLat = prefix === 'delivery' ? locData.lat : prev.deliveryLat;
-      const dLng = prefix === 'delivery' ? locData.lng : prev.deliveryLng;
+    const pLat = Number(prefix === 'pickup' ? locData.lat : formData.pickupLat);
+    const pLng = Number(prefix === 'pickup' ? locData.lng : formData.pickupLng);
+    const dLat = Number(prefix === 'delivery' ? locData.lat : formData.deliveryLat);
+    const dLng = Number(prefix === 'delivery' ? locData.lng : formData.deliveryLng);
+    const hasCoords = Boolean(pLat && pLng && dLat && dLng && !isNaN(pLat) && !isNaN(pLng) && !isNaN(dLat) && !isNaN(dLng));
 
-      if (pLat && pLng && dLat && dLng) {
-        const airKm = calculateAirDistanceKm(pLat, pLng, dLat, dLng);
-        if (airKm && airKm > 0) {
-          next.distanceKm = airKm;
+    setFormData((prev) => ({
+      ...prev,
+      [`${prefix}Address`]: locData.address || (prev as any)[`${prefix}Address`],
+      [`${prefix}Lat`]: locData.lat !== undefined ? locData.lat : (prev as any)[`${prefix}Lat`],
+      [`${prefix}Lng`]: locData.lng !== undefined ? locData.lng : (prev as any)[`${prefix}Lng`],
+      [`${prefix}City`]: locData.city || (prev as any)[`${prefix}City`],
+      [`${prefix}State`]: locData.state || (prev as any)[`${prefix}State`],
+      [`${prefix}Country`]: locData.country || (prev as any)[`${prefix}Country`],
+      [`${prefix}Zip`]: locData.zip || (prev as any)[`${prefix}Zip`],
+      ...(hasCoords ? { distanceKm: null } : {}),
+    }));
+
+    if (hasCoords) {
+      (async () => {
+        let roadKm: number | null = null;
+
+        try {
+          const googleRoute = await fetchGoogleDrivingRoute([pLat, pLng], [dLat, dLng]);
+          if (googleRoute && googleRoute.distanceKm > 0) {
+            roadKm = googleRoute.distanceKm;
+          }
+        } catch {
+          // fallback below
         }
-      }
 
-      return next;
-    });
+        if (roadKm === null) {
+          try {
+            const res = await fetch(
+              `https://router.project-osrm.org/route/v1/driving/${pLng},${pLat};${dLng},${dLat}?overview=false`
+            );
+            if (res.ok) {
+              const data = await res.json();
+              const meters = Number(data?.routes?.[0]?.distance || 0);
+              if (meters > 0) {
+                roadKm = Number((meters / 1000).toFixed(1));
+              }
+            }
+          } catch {
+            // fallback below
+          }
+        }
+
+        if (roadKm === null) {
+          roadKm = calculateAirDistanceKm(pLat, pLng, dLat, dLng);
+        }
+
+        if (routeLookupSeqRef.current === reqSeq && roadKm !== null && roadKm > 0) {
+          setFormData((prev) => ({ ...prev, distanceKm: roadKm }));
+        }
+      })();
+    }
 
     markTouched(`${prefix}Address`);
     markTouched(`${prefix}City`);
