@@ -232,25 +232,16 @@ export const TrackShipmentMainCard: React.FC<TrackShipmentMainCardProps> = ({
                     </div>
                 </div>
 
-                {/* Right: 5 Inline Metrics (including Driver Location) + Optional Action Slot */}
+                {/* Right: Metrics (Guest Carrier shows only Total Shipment Distance; Regular Supplier shows full GPS metrics) */}
                 <div className="flex flex-wrap items-center justify-between xl:justify-end gap-4">
-                    <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 flex-1 xl:flex-initial">
-                        <div className="flex items-center gap-2 pr-3 py-1 col-span-2 sm:col-span-1">
-                            <Navigation size={16} className="text-[#ff4a1f] shrink-0" />
-                            <div className="min-w-0">
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
-                                    Driver Location
-                                </p>
-                                <p
-                                    className="text-xs font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 truncate max-w-[155px]"
-                                    title={resolvedDriverLoc}
-                                >
-                                    {resolvedDriverLoc}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 sm:px-3 py-1">
+                    {Boolean(
+                        (order as any)?.is_guest_supplier ||
+                        (order as any)?.raw?.is_guest_supplier ||
+                        (order as any)?.supplier?.is_guest_supplier ||
+                        (order as any)?.raw?.supplier?.is_guest_supplier ||
+                        (order as any)?.supplier?.supplier_access_mode === 'shipment_scoped'
+                    ) ? (
+                        <div className="flex items-center gap-2 py-1 pr-2">
                             <MapPin size={16} className="text-[#ff4a1f] shrink-0" />
                             <div>
                                 <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
@@ -261,46 +252,75 @@ export const TrackShipmentMainCard: React.FC<TrackShipmentMainCardProps> = ({
                                 </p>
                             </div>
                         </div>
+                    ) : (
+                        <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 flex-1 xl:flex-initial">
+                            <div className="flex items-center gap-2 pr-3 py-1 col-span-2 sm:col-span-1">
+                                <Navigation size={16} className="text-[#ff4a1f] shrink-0" />
+                                <div className="min-w-0">
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
+                                        Driver Location
+                                    </p>
+                                    <p
+                                        className="text-xs font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 truncate max-w-[155px]"
+                                        title={resolvedDriverLoc}
+                                    >
+                                        {resolvedDriverLoc}
+                                    </p>
+                                </div>
+                            </div>
 
-                        <div className="flex items-center gap-2 sm:px-3 py-1">
-                            <ArrowLeftRight size={16} className="text-[#ff4a1f] shrink-0" />
-                            <div>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
-                                    Distance to Next Destination
-                                </p>
-                                <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
-                                    {remainingDistance}
-                                </p>
+                            <div className="flex items-center gap-2 sm:px-3 py-1">
+                                <MapPin size={16} className="text-[#ff4a1f] shrink-0" />
+                                <div>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
+                                        Total Shipment Distance
+                                    </p>
+                                    <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
+                                        {displayDistance}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 sm:px-3 py-1">
+                                <ArrowLeftRight size={16} className="text-[#ff4a1f] shrink-0" />
+                                <div>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
+                                        Distance to Next Destination
+                                    </p>
+                                    <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
+                                        {remainingDistance}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 sm:px-3 py-1">
+                                <Clock size={16} className="text-[#ff4a1f] shrink-0" />
+                                <div>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
+                                        Estimated Travel Time
+                                    </p>
+                                    <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
+                                        {displayEta}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 sm:pl-3 py-1">
+                                <LocateFixed size={16} className="text-[#ff4a1f] shrink-0" />
+                                <div className="min-w-0">
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
+                                        Last GPS Update
+                                    </p>
+                                    <p
+                                        className="text-xs font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 truncate max-w-[155px]"
+                                        title={gpsUpdatedHuman}
+                                    >
+                                        {gpsUpdatedHuman}
+                                    </p>
+                                </div>
                             </div>
                         </div>
-
-                        <div className="flex items-center gap-2 sm:px-3 py-1">
-                            <Clock size={16} className="text-[#ff4a1f] shrink-0" />
-                            <div>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
-                                    Estimated Travel Time
-                                </p>
-                                <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
-                                    {displayEta}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 sm:pl-3 py-1">
-                            <LocateFixed size={16} className="text-[#ff4a1f] shrink-0" />
-                            <div className="min-w-0">
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
-                                    Last GPS Update
-                                </p>
-                                <p
-                                    className="text-xs font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 truncate max-w-[155px]"
-                                    title={gpsUpdatedHuman}
-                                >
-                                    {gpsUpdatedHuman}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                    )}
 
                     {headerActions && <div className="flex items-center gap-2 shrink-0">{headerActions}</div>}
                 </div>
