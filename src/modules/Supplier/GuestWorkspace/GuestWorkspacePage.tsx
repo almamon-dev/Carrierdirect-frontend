@@ -178,7 +178,7 @@ export default function GuestWorkspacePage() {
             const [reqRes, quoteRes, orderRes, invRes, payoutRes] = await Promise.allSettled([
                 apiClient.get('/supplier/available-requests'),
                 apiClient.get('/supplier/quotes'),
-                apiClient.get('/supplier/orders', { params: { tab: 'all' } }),
+                apiClient.get('/supplier/orders', { params: { tab: 'all', per_page: 100 } }),
                 apiClient.get('/supplier/guest-invoice'),
                 apiClient.get('/supplier/guest-payout/status'),
             ]);
@@ -285,6 +285,11 @@ export default function GuestWorkspacePage() {
                             currency: existing?.currency || inv.currency || 'EUR',
                             accessFeeRequired: !inv.is_paid,
                             accessFeeAmount: Number(inv.amount ?? 0),
+                            inviteToken: inv.token,
+                        });
+                    } else if (!existing.inviteToken && inv.token) {
+                        map.set(qrId, {
+                            ...existing,
                             inviteToken: inv.token,
                         });
                     }
