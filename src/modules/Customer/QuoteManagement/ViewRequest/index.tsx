@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import {
     FileText, MapPin, Truck, Euro, Paperclip, CheckCircle2, ChevronRight,
-    Edit, Copy, ArrowLeft, FileDown, Loader2
+    Edit, Copy, ArrowLeft, FileDown, Loader2, Send
 } from 'lucide-react';
 import Button from '@/components/ui/button';
 import { apiClient } from '@/lib/axios';
+import { useToastStore } from '@/stores/useToastStore';
 import { QuoteViewSkeleton } from './components/QuoteViewSkeleton';
 import { useViewQuoteRequest } from './hooks/useViewQuoteRequest';
 import { ViewBasicInfo } from './sections/ViewBasicInfo';
@@ -25,7 +26,24 @@ const VIEW_TABS = [
 
 export default function ViewRequestForm() {
     const { cleanId, activeTab, setActiveTab, isLoading, formData, servicesCount, navigate } = useViewQuoteRequest();
+    const showToast = useToastStore((state) => state.showToast);
     const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+    const [isResendingInvite, setIsResendingInvite] = useState(false);
+
+    const handleResendGuestInvite = async () => {
+        if (!cleanId || isResendingInvite) return;
+        setIsResendingInvite(true);
+        try {
+            const res = await apiClient.post(`/customer/quote-requests/${cleanId}/resend-guest-invite`);
+            const msg = res.data?.message || 'Guest carrier invitation re-sent.';
+            showToast(msg, 'success');
+        } catch (err: any) {
+            const msg = err?.response?.data?.message || 'Failed to resend guest invitation.';
+            showToast(msg, 'error');
+        } finally {
+            setIsResendingInvite(false);
+        }
+    };
 
     const handleDownloadPdf = async () => {
         if (!cleanId) return;
@@ -155,6 +173,19 @@ export default function ViewRequestForm() {
                             <span className={`px-2.5 py-1 rounded-full border ${hasQuoted ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800' : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'}`}>
                                 {hasQuoted ? '✓ Quote Submitted' : 'Awaiting Quote'}
                             </span>
+                            <button
+                                type="button"
+                                onClick={handleResendGuestInvite}
+                                disabled={isResendingInvite}
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#ff4a1f] hover:bg-[#e03e15] disabled:opacity-50 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                            >
+                                {isResendingInvite ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                    <Send className="w-3.5 h-3.5" />
+                                )}
+                                {isResendingInvite ? 'Sending...' : 'Re-invite'}
+                            </button>
                         </div>
                     </div>
                 );
