@@ -22,7 +22,6 @@ import {
     ArrowRight,
     Calendar,
     User,
-    ShieldCheck,
 } from 'lucide-react';
 
 interface GuestShipmentCard {
@@ -280,27 +279,18 @@ export default function GuestWorkspacePage() {
 
     return (
         <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4 font-sans antialiased">
-            {/* ERP Top Header Bar */}
-            <div className="bg-white dark:bg-[#181c24] border border-slate-200 dark:border-slate-800 rounded-md px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-md bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0">
-                        <Truck className="w-4.5 h-4.5 text-[#ff4a1f]" />
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <h1 className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight">
-                                {targetShipmentId
-                                    ? `Shipment #REQ-${String(targetShipmentId).padStart(4, '0')} Workspace`
-                                    : 'Guest Carrier Dispatch Workspace'}
-                            </h1>
-                            <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                Scoped Portal
-                            </span>
-                        </div>
-                        <p className="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5">
-                            Manage access unlock, customer communication, quotation, transit milestones, and POD submission.
-                        </p>
-                    </div>
+            {/* Clean Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h1 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <Truck className="w-5 h-5 text-[#ff4a1f]" />
+                        {targetShipmentId
+                            ? `Shipment #REQ-${String(targetShipmentId).padStart(4, '0')}`
+                            : 'My Invited Shipments'}
+                    </h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Review your invited shipment details, unlock access, chat, quote, and upload POD.
+                    </p>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -308,7 +298,7 @@ export default function GuestWorkspacePage() {
                         <button
                             type="button"
                             onClick={() => navigate('/supplier/guest-workspace')}
-                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#12161c] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                         >
                             All Shipments ({items.length})
                         </button>
@@ -320,7 +310,7 @@ export default function GuestWorkspacePage() {
                             const enc = activeInv?.inviteToken ? encryptId(activeInv.inviteToken) : '';
                             navigate(enc ? `/supplier/guest-invoice/${enc}` : '/supplier/guest-invoice');
                         }}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#12161c] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                     >
                         <Receipt className="w-3.5 h-3.5 text-[#ff4a1f]" />
                         Access Invoice
@@ -329,53 +319,13 @@ export default function GuestWorkspacePage() {
                         type="button"
                         onClick={() => loadWorkspace(true)}
                         disabled={refreshing}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#12161c] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-60 transition-colors"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#181c24] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-60 transition-colors"
                     >
                         <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#ff4a1f]' : ''}`} />
                         Refresh
                     </button>
                 </div>
             </div>
-
-            {/* ERP Summary KPI Strip */}
-            {visibleItems.length > 0 && (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="bg-white dark:bg-[#181c24] border border-slate-200 dark:border-slate-800 rounded-md px-3.5 py-2.5 flex items-center justify-between">
-                        <div>
-                            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Shipments</p>
-                            <p className="text-base font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{visibleItems.length}</p>
-                        </div>
-                        <Package className="w-4 h-4 text-slate-400" />
-                    </div>
-                    <div className="bg-white dark:bg-[#181c24] border border-slate-200 dark:border-slate-800 rounded-md px-3.5 py-2.5 flex items-center justify-between">
-                        <div>
-                            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Access Status</p>
-                            <p className={`text-xs font-bold mt-1 ${visibleItems.some((i) => i.accessFeeRequired) ? 'text-[#ff4a1f]' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                                {visibleItems.some((i) => i.accessFeeRequired) ? 'Fee Payment Pending' : 'Unlocked & Active'}
-                            </p>
-                        </div>
-                        <ShieldCheck className={`w-4 h-4 ${visibleItems.some((i) => i.accessFeeRequired) ? 'text-[#ff4a1f]' : 'text-emerald-500'}`} />
-                    </div>
-                    <div className="bg-white dark:bg-[#181c24] border border-slate-200 dark:border-slate-800 rounded-md px-3.5 py-2.5 flex items-center justify-between">
-                        <div>
-                            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Quotes</p>
-                            <p className="text-base font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                                {visibleItems.filter((i) => Boolean(i.quoteId)).length}
-                            </p>
-                        </div>
-                        <FileText className="w-4 h-4 text-slate-400" />
-                    </div>
-                    <div className="bg-white dark:bg-[#181c24] border border-slate-200 dark:border-slate-800 rounded-md px-3.5 py-2.5 flex items-center justify-between">
-                        <div>
-                            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Active Orders</p>
-                            <p className="text-base font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
-                                {visibleItems.filter((i) => Boolean(i.orderId)).length}
-                            </p>
-                        </div>
-                        <Truck className="w-4 h-4 text-slate-400" />
-                    </div>
-                </div>
-            )}
 
             {visibleItems.length === 0 ? (
                 <div className="bg-white dark:bg-[#181c24] rounded-md border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
