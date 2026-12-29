@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronRight, FileText } from 'lucide-react';
 import { encryptId } from '@/lib/encryption';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 
 export const GroupedQuotesCountCell: React.FC<{
   row: any;
@@ -30,6 +31,12 @@ export const GroupedQuotesCountCell: React.FC<{
 
 export const GroupedQuotesSuppliersCell: React.FC<{ row: any }> = ({ row }) => {
   const suppliers: any[] = row.suppliers || [];
+  const hasGuest = Boolean(
+    row.is_guest_supplier ||
+    row.supplier?.is_guest_supplier ||
+    row.is_guest_invited ||
+    suppliers.some((s: any) => s.is_guest_supplier || s.supplier_access_mode === 'shipment_scoped')
+  );
   if (suppliers.length === 0) {
     const fallbackName = row.supplier?.full_name || row.supplier?.name || row.supplier_full_name || row.supplier || row.supplier_name || 'Carrier';
     return (
@@ -40,6 +47,7 @@ export const GroupedQuotesSuppliersCell: React.FC<{ row: any }> = ({ row }) => {
         <span className="font-bold text-slate-800 dark:text-slate-200 text-[12.5px] whitespace-nowrap">
           {fallbackName}
         </span>
+        {hasGuest && <GuestCarrierBadge />}
       </div>
     );
   }
@@ -68,9 +76,12 @@ export const GroupedQuotesSuppliersCell: React.FC<{ row: any }> = ({ row }) => {
 
       {/* Names text */}
       <div className="whitespace-nowrap" title={suppliers.map((s: any) => s.name).join(', ')}>
-        <span className="font-bold text-slate-900 dark:text-slate-100 text-[12.5px] whitespace-nowrap block leading-tight">
-          {firstSupplier.name}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="font-bold text-slate-900 dark:text-slate-100 text-[12.5px] whitespace-nowrap block leading-tight">
+            {firstSupplier.name}
+          </span>
+          {hasGuest && <GuestCarrierBadge />}
+        </div>
         {count > 1 && (
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block leading-tight">
             +{count - 1} other{count > 2 ? 's' : ''}

@@ -3,6 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { encryptId } from '@/lib/encryption';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { GuestCarrierBadge } from '@/components/common/GuestCarrierBadge';
 import { getOrderProgress, getOrderStatusConfig } from '../utils/dashboardUtils';
 
 export const ShipmentOrderIdCell: React.FC<{ row: any }> = ({ row }) => {
@@ -85,6 +86,9 @@ export const ShipmentCarrierCell: React.FC<{ row: any }> = ({ row }) => {
       <span className="font-bold text-slate-900 dark:text-slate-100 text-[12.5px] truncate max-w-[110px]">
         {name}
       </span>
+      {Boolean(row.is_guest_supplier || row.supplier?.is_guest_supplier || row.supplier?.supplier_access_mode === 'shipment_scoped') && (
+        <GuestCarrierBadge />
+      )}
     </div>
   );
 };
