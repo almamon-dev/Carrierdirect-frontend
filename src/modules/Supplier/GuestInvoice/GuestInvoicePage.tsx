@@ -233,7 +233,7 @@ export default function GuestInvoicePage() {
             )}
 
             {/* Clean Flat Invoice Sheet */}
-            <div className="w-full bg-white dark:bg-[#1b2027] rounded-md border border-slate-200 dark:border-slate-800 border-t-[3px] border-t-[#FF5A1F] p-5 sm:p-7 space-y-5">
+            <div className="w-full bg-white dark:bg-[#1b2027] rounded-md border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-5">
                 {/* Paper Header (matches InvoicePaperDetails) */}
                 <div className="flex justify-between items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
                     <div>
