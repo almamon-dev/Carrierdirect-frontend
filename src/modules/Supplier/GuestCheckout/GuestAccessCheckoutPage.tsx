@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import {
+    Elements,
+    CardNumberElement,
+    CardExpiryElement,
+    CardCvcElement,
+    useElements,
+    useStripe,
+} from '@stripe/react-stripe-js';
 import type { Stripe } from '@stripe/stripe-js';
 import {
     ArrowLeft,
@@ -37,15 +44,15 @@ interface GuestCheckoutInfo {
 
 const GuestStripeCardForm: React.FC<{
     info: GuestCheckoutInfo;
+    clientSecret: string;
     paymentIntentId: string;
     onSuccess: (quoteRequestId: number) => void;
-}> = ({ info, paymentIntentId, onSuccess }) => {
+}> = ({ info, clientSecret, paymentIntentId, onSuccess }) => {
     const stripe = useStripe();
     const elements = useElements();
     const [agreedTerms, setAgreedTerms] = useState(true);
     const [isProcessing, setIsProcessing] = useState(false);
     const [isElementReady, setIsElementReady] = useState(false);
-    const [elementLoadFailed, setElementLoadFailed] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
 
     const formattedAmount = `${info.currency} ${Number(info.amount || 0).toFixed(2)}`;
@@ -54,13 +61,23 @@ const GuestStripeCardForm: React.FC<{
         e.preventDefault();
         if (!stripe || !elements || !agreedTerms || isProcessing) return;
 
+        const cardNumberElement = elements.getElement(CardNumberElement);
+        if (!cardNumberElement) {
+            setErrorMsg('Card input is not ready yet.');
+            return;
+        }
+
         setIsProcessing(true);
         setErrorMsg('');
 
         try {
-            const result = await stripe.confirmPayment({
-                elements,
-                redirect: 'if_required',
+            const result = await stripe.confirmCardPayment(clientSecret, {
+                payment_method: {
+                    card: cardNumberElement,
+                    billing_details: {
+                        name: info.customer?.name || undefined,
+                    },
+                },
             });
 
             if (result.error) {
@@ -150,7 +167,7 @@ const GuestStripeCardForm: React.FC<{
                         </div>
                     )}
 
-                    {!isElementReady && !elementLoadFailed && (
+                    {!isElementReady && (
                         <div className="space-y-3 animate-pulse py-1">
                             <div className="h-10 bg-slate-100 dark:bg-slate-800/70 rounded-[2px]" />
                             <div className="grid grid-cols-2 gap-3">
@@ -160,32 +177,70 @@ const GuestStripeCardForm: React.FC<{
                         </div>
                     )}
 
-                    {elementLoadFailed ? (
-                        <div className="rounded-[2px] border border-amber-200 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-xs text-amber-800 dark:text-amber-200 space-y-2.5">
-                            <p className="font-semibold">Card form could not be embedded in this browser.</p>
-                            <button
-                                type="button"
-                                onClick={async () => {
-                                    const res: any = await apiClient.post(
-                                        `/auth/supplier-invite/${encodeURIComponent(info.token)}/checkout`,
-                                        {}
-                                    );
-                                    const url = res?.data?.checkout_url || res?.checkout_url;
-                                    if (url) window.location.href = url;
-                                }}
-                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[2px] bg-[#ff4a1f] hover:bg-[#e03e15] text-white font-bold cursor-pointer"
-                            >
-                                <ExternalLink className="w-3.5 h-3.5" />
-                                Continue to Secure Stripe Checkout
-                            </button>
+                    <div className={isElementReady ? 'space-y-3.5' : 'sr-only'}>
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                Card Number <span className="text-red-500">*</span>
+                            </label>
+                            <div className="h-[42px] px-3 flex items-center rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c]">
+                                <CardNumberElement
+                                    className="w-full"
+                                    options={{
+                                        showIcon: true,
+                                        style: {
+                                            base: {
+                                                fontSize: '13px',
+                                                color: '#0f172a',
+                                                '::placeholder': { color: '#94a3b8' },
+                                            },
+                                        },
+                                    }}
+                                    onReady={() => setIsElementReady(true)}
+                                />
+                            </div>
                         </div>
-                    ) : (
-                        <PaymentElement
-                            options={{ layout: 'tabs' }}
-                            onReady={() => setIsElementReady(true)}
-                            onLoadError={() => setElementLoadFailed(true)}
-                        />
-                    )}
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    Expiry Date <span className="text-red-500">*</span>
+                                </label>
+                                <div className="h-[42px] px-3 flex items-center rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c]">
+                                    <CardExpiryElement
+                                        className="w-full"
+                                        options={{
+                                            style: {
+                                                base: {
+                                                    fontSize: '13px',
+                                                    color: '#0f172a',
+                                                    '::placeholder': { color: '#94a3b8' },
+                                                },
+                                            },
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    CVC <span className="text-red-500">*</span>
+                                </label>
+                                <div className="h-[42px] px-3 flex items-center rounded-[2px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#12161c]">
+                                    <CardCvcElement
+                                        className="w-full"
+                                        options={{
+                                            style: {
+                                                base: {
+                                                    fontSize: '13px',
+                                                    color: '#0f172a',
+                                                    '::placeholder': { color: '#94a3b8' },
+                                                },
+                                            },
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -421,6 +476,7 @@ export default function GuestAccessCheckoutPage() {
                 <Elements stripe={stripeInstance} options={{ clientSecret, appearance: { theme: 'stripe' } }}>
                     <GuestStripeCardForm
                         info={info}
+                        clientSecret={clientSecret}
                         paymentIntentId={paymentIntentId}
                         onSuccess={(qrId) => {
                             window.location.href = `/supplier/guest-workspace/${qrId}`;
