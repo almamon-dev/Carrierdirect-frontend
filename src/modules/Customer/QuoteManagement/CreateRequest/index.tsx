@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { SubscriptionLockModal } from '@/components/modals';
+import { AddressConfirmationModal } from '@/components/modals/AddressConfirmationModal';
+import { useAddressConfirmationSetting } from '@/hooks/useAddressConfirmationSetting';
 import { QuotaReminderBanner } from '@/components';
 import { useSubscriptionQuota } from '@/hooks/useSubscriptionQuota';
 import { useCreateQuoteRequest } from './hooks/useCreateQuoteRequest';
@@ -16,6 +18,8 @@ export { CREATE_TABS };
 
 export default function CreateRequest() {
   const [quotaLockModalOpen, setQuotaLockModalOpen] = useState(false);
+  const [addressConfirmTarget, setAddressConfirmTarget] = useState<'active' | 'pending' | null>(null);
+  const requireAddressConfirmation = useAddressConfirmationSetting();
 
   const {
     formData, activeTab, setActiveTab, isSubmitting, submittingStatus,
@@ -168,12 +172,30 @@ export default function CreateRequest() {
                   setQuotaLockModalOpen(true);
                   return;
                 }
-                handleSubmit(targetStatus || 'active');
+                const nextStatus = targetStatus || 'active';
+                if (nextStatus === 'active' && requireAddressConfirmation) {
+                  setAddressConfirmTarget('active');
+                  return;
+                }
+                handleSubmit(nextStatus);
               }}
             />
           )}
         </div>
       </div>
+
+      <AddressConfirmationModal
+        isOpen={Boolean(addressConfirmTarget)}
+        pickupAddress={[formData.pickup_address, formData.pickup_city, formData.pickup_country].filter(Boolean).join(', ')}
+        deliveryAddress={[formData.delivery_address, formData.delivery_city, formData.delivery_country].filter(Boolean).join(', ')}
+        actionLabel="Confirm & Submit Request"
+        onClose={() => setAddressConfirmTarget(null)}
+        onConfirm={() => {
+          const target = addressConfirmTarget || 'active';
+          setAddressConfirmTarget(null);
+          handleSubmit(target);
+        }}
+      />
 
       <SubscriptionLockModal
         isOpen={isModalOpen}

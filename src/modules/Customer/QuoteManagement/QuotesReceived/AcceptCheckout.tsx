@@ -9,6 +9,8 @@ import { AcceptCheckoutSuccessModal } from "./components/AcceptCheckoutSuccessMo
 import { AddPaymentMethodModal } from "@/modules/Customer/Settings/components/AddPaymentMethodModal";
 import { useSubscriptionQuota } from "@/hooks/useSubscriptionQuota";
 import { SubscriptionLockModal } from "@/components/modals";
+import { AddressConfirmationModal } from "@/components/modals/AddressConfirmationModal";
+import { useAddressConfirmationSetting } from "@/hooks/useAddressConfirmationSetting";
 import apiClient from "@/lib/axios";
 import { useToastStore } from "@/stores/useToastStore";
 import PayLaterIncreaseModal from "@/modules/Customer/Finance/PayLater/components/PayLaterIncreaseModal";
@@ -94,6 +96,8 @@ export default function CustomerAcceptCheckout() {
 
     const [isIncreaseModalOpen, setIsIncreaseModalOpen] = useState(false);
     const [isIncreaseSubmitting, setIsIncreaseSubmitting] = useState(false);
+    const [pendingBookingEvent, setPendingBookingEvent] = useState<React.FormEvent | null>(null);
+    const requireAddressConfirmation = useAddressConfirmationSetting();
     const showToast = useToastStore((state) => state.showToast);
 
     const handleOpenCreditRequest = () => {
@@ -182,10 +186,30 @@ export default function CustomerAcceptCheckout() {
                         agreedTerms={agreedTerms}
                         setAgreedTerms={setAgreedTerms}
                         isProcessing={isProcessing}
-                        handleConfirmBooking={handleConfirmBooking}
+                        handleConfirmBooking={(e: React.FormEvent) => {
+                            if (requireAddressConfirmation) {
+                                e.preventDefault();
+                                setPendingBookingEvent(e);
+                                return;
+                            }
+                            handleConfirmBooking(e);
+                        }}
                     />
                 </div>
             </div>
+
+            <AddressConfirmationModal
+                isOpen={Boolean(pendingBookingEvent)}
+                pickupAddress={quote.pickupAddress || (quote as any).pickup_address || quote.pickupCity || ''}
+                deliveryAddress={quote.deliveryAddress || (quote as any).delivery_address || quote.deliveryCity || ''}
+                actionLabel="Confirm & Proceed to Book"
+                onClose={() => setPendingBookingEvent(null)}
+                onConfirm={() => {
+                    const ev = pendingBookingEvent;
+                    setPendingBookingEvent(null);
+                    if (ev) handleConfirmBooking(ev);
+                }}
+            />
 
             <AddPaymentMethodModal
                 isOpen={isAddCardModalOpen}
